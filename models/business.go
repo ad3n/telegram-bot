@@ -2,11 +2,11 @@ package models
 
 // BusinessConnection https://core.telegram.org/bots/api#businessconnection
 type BusinessConnection struct {
+	Rights     *BusinessBotRights `json:"rights,omitempty"`
 	ID         string             `json:"id"`
 	User       User               `json:"user"`
 	UserChatID int64              `json:"user_chat_id"`
 	Date       int64              `json:"date"`
-	Rights     *BusinessBotRights `json:"rights,omitempty"`
 	IsEnabled  bool               `json:"is_enabled"`
 }
 
@@ -19,15 +19,15 @@ type BusinessMessagesDeleted struct {
 
 // BusinessIntro https://core.telegram.org/bots/api#businessintro
 type BusinessIntro struct {
+	Sticker *Sticker `json:"sticker,omitempty"`
 	Title   string   `json:"title,omitempty"`
 	Message string   `json:"message,omitempty"`
-	Sticker *Sticker `json:"sticker,omitempty"`
 }
 
 // BusinessLocation https://core.telegram.org/bots/api#businesslocation
 type BusinessLocation struct {
-	Address  string    `json:"address"`
 	Location *Location `json:"location,omitempty"`
+	Address  string    `json:"address"`
 }
 
 // BusinessOpeningHours https://core.telegram.org/bots/api#businessopeninghours

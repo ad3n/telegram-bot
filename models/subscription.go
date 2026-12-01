@@ -14,7 +14,7 @@ const (
 // Contains information about changes to a user payment subscription toward the
 // current bot.
 type BotSubscriptionUpdated struct {
-	User           User                 `json:"user"`
 	InvoicePayload string               `json:"invoice_payload"`
 	State          BotSubscriptionState `json:"state"`
+	User           User                 `json:"user"`
 }

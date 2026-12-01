@@ -29,13 +29,13 @@ const (
 
 // MessageEntity https://core.telegram.org/bots/api#messageentity
 type MessageEntity struct {
-	Type           MessageEntityType `json:"type"`
-	Offset         int               `json:"offset"`
-	Length         int               `json:"length"`
-	URL            string            `json:"url,omitempty"`
 	User           *User             `json:"user,omitempty"`
+	Type           MessageEntityType `json:"type"`
+	URL            string            `json:"url,omitempty"`
 	Language       string            `json:"language,omitempty"`
 	CustomEmojiID  string            `json:"custom_emoji_id,omitempty"`
-	UnixTime       int               `json:"unix_time,omitempty"`
 	DateTimeFormat string            `json:"date_time_format,omitempty"`
+	Offset         int               `json:"offset"`
+	Length         int               `json:"length"`
+	UnixTime       int               `json:"unix_time,omitempty"`
 }

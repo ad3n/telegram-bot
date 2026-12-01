@@ -11,16 +11,16 @@ type ChatBoostAdded struct {
 
 // ChatBoostUpdated https://core.telegram.org/bots/api#chatboostupdated
 type ChatBoostUpdated struct {
-	Chat  Chat      `json:"chat"`
 	Boost ChatBoost `json:"boost"`
+	Chat  Chat      `json:"chat"`
 }
 
 // ChatBoostRemoved https://core.telegram.org/bots/api#chatboostremoved
 type ChatBoostRemoved struct {
-	Chat       Chat            `json:"chat"`
-	BoostID    string          `json:"boost_id"`
-	RemoveDate int             `json:"remove_date"`
 	Source     ChatBoostSource `json:"source"`
+	BoostID    string          `json:"boost_id"`
+	Chat       Chat            `json:"chat"`
+	RemoveDate int             `json:"remove_date"`
 }
 
 // UserChatBoosts https://core.telegram.org/bots/api#userchatboosts
@@ -30,19 +30,18 @@ type UserChatBoosts struct {
 
 // ChatBoost https://core.telegram.org/bots/api#chatboost
 type ChatBoost struct {
+	Source         ChatBoostSource `json:"source"`
 	BoostID        string          `json:"boost_id"`
 	AddDate        int             `json:"add_date"`
 	ExpirationDate int             `json:"expiration_date"`
-	Source         ChatBoostSource `json:"source"`
 }
 
 // ChatBoostSource https://core.telegram.org/bots/api#chatboostsource
 type ChatBoostSource struct {
-	Source ChatBoostSourceType
-
 	ChatBoostSourcePremium  *ChatBoostSourcePremium
 	ChatBoostSourceGiftCode *ChatBoostSourceGiftCode
 	ChatBoostSourceGiveaway *ChatBoostSourceGiveaway
+	Source                  ChatBoostSourceType
 }
 
 func (cbs *ChatBoostSource) UnmarshalJSON(data []byte) error {
@@ -115,8 +114,8 @@ type ChatBoostSourceGiftCode struct {
 // ChatBoostSourceGiveaway https://core.telegram.org/bots/api#chatboostsourcegiveaway
 type ChatBoostSourceGiveaway struct {
 	Source            ChatBoostSourceType `json:"source"` // always “giveaway”
-	GiveawayMessageID int                 `json:"giveaway_message_id"`
 	User              User                `json:"user"`
+	GiveawayMessageID int                 `json:"giveaway_message_id"`
 	PrizeStarCount    int                 `json:"prize_star_count,omitempty"`
 	IsUnclaimed       bool                `json:"is_unclaimed,omitempty"`
 }

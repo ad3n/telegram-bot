@@ -16,14 +16,13 @@ type InputMedia interface {
 
 // InputMediaPhoto https://core.telegram.org/bots/api#inputmediaphoto
 type InputMediaPhoto struct {
+	MediaAttachment       io.Reader       `json:"-"`
 	Media                 string          `json:"media"`
 	Caption               string          `json:"caption,omitempty"`
 	ParseMode             ParseMode       `json:"parse_mode,omitempty"`
 	CaptionEntities       []MessageEntity `json:"caption_entities,omitempty"`
 	ShowCaptionAboveMedia bool            `json:"show_caption_above_media,omitempty"`
 	HasSpoiler            bool            `json:"has_spoiler,omitempty"`
-
-	MediaAttachment io.Reader `json:"-"`
 }
 
 func (m *InputMediaPhoto) Attachment() io.Reader {
@@ -58,21 +57,21 @@ func (InputMediaPhoto) inputMediaTag() {}
 
 // InputMediaVideo https://core.telegram.org/bots/api#inputmediavideo
 type InputMediaVideo struct {
+	Thumbnail InputFile `json:"thumbnail,omitempty"`
+
+	MediaAttachment       io.Reader       `json:"-"`
 	Media                 string          `json:"media"`
-	Thumbnail             InputFile       `json:"thumbnail,omitempty"`
 	Cover                 string          `json:"cover,omitempty"`
-	StartTimestamp        int             `json:"start_timestamp,omitempty"`
 	Caption               string          `json:"caption,omitempty"`
 	ParseMode             ParseMode       `json:"parse_mode,omitempty"`
 	CaptionEntities       []MessageEntity `json:"caption_entities,omitempty"`
-	ShowCaptionAboveMedia bool            `json:"show_caption_above_media,omitempty"`
+	StartTimestamp        int             `json:"start_timestamp,omitempty"`
 	Width                 int             `json:"width,omitempty"`
 	Height                int             `json:"height,omitempty"`
 	Duration              int             `json:"duration,omitempty"`
+	ShowCaptionAboveMedia bool            `json:"show_caption_above_media,omitempty"`
 	SupportsStreaming     bool            `json:"supports_streaming,omitempty"`
 	HasSpoiler            bool            `json:"has_spoiler,omitempty"`
-
-	MediaAttachment io.Reader `json:"-"`
 }
 
 func (m *InputMediaVideo) Attachment() io.Reader {
@@ -112,18 +111,18 @@ func (InputMediaVideo) inputMediaTag() {}
 
 // InputMediaAnimation https://core.telegram.org/bots/api#inputmediaanimation
 type InputMediaAnimation struct {
+	Thumbnail InputFile `json:"thumbnail,omitempty"`
+
+	MediaAttachment       io.Reader       `json:"-"`
 	Media                 string          `json:"media"`
-	Thumbnail             InputFile       `json:"thumbnail,omitempty"`
 	Caption               string          `json:"caption,omitempty"`
 	ParseMode             ParseMode       `json:"parse_mode,omitempty"`
 	CaptionEntities       []MessageEntity `json:"caption_entities,omitempty"`
-	ShowCaptionAboveMedia bool            `json:"show_caption_above_media,omitempty"`
 	Width                 int             `json:"width,omitempty"`
 	Height                int             `json:"height,omitempty"`
 	Duration              int             `json:"duration,omitempty"`
+	ShowCaptionAboveMedia bool            `json:"show_caption_above_media,omitempty"`
 	HasSpoiler            bool            `json:"has_spoiler,omitempty"`
-
-	MediaAttachment io.Reader `json:"-"`
 }
 
 func (m *InputMediaAnimation) Attachment() io.Reader {
@@ -163,16 +162,17 @@ func (InputMediaAnimation) inputMediaTag() {}
 
 // InputMediaAudio https://core.telegram.org/bots/api#inputmediaaudio
 type InputMediaAudio struct {
-	Media           string          `json:"media"`
-	Thumbnail       InputFile       `json:"thumbnail,omitempty"`
-	Caption         string          `json:"caption,omitempty"`
-	ParseMode       ParseMode       `json:"parse_mode,omitempty"`
-	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
-	Duration        int             `json:"duration,omitempty"`
-	Performer       string          `json:"performer,omitempty"`
-	Title           string          `json:"title,omitempty"`
+	Thumbnail InputFile `json:"thumbnail,omitempty"`
 
 	MediaAttachment io.Reader `json:"-"`
+	Media           string    `json:"media"`
+	Caption         string    `json:"caption,omitempty"`
+	ParseMode       ParseMode `json:"parse_mode,omitempty"`
+	Performer       string    `json:"performer,omitempty"`
+	Title           string    `json:"title,omitempty"`
+
+	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
+	Duration        int             `json:"duration,omitempty"`
 }
 
 func (m *InputMediaAudio) Attachment() io.Reader {
@@ -212,13 +212,12 @@ func (InputMediaAudio) inputMediaTag() {}
 
 // InputMediaVoiceNote https://core.telegram.org/bots/api#inputmediavoicenote
 type InputMediaVoiceNote struct {
+	MediaAttachment io.Reader       `json:"-"`
 	Media           string          `json:"media"`
 	Caption         string          `json:"caption,omitempty"`
 	ParseMode       ParseMode       `json:"parse_mode,omitempty"`
 	CaptionEntities []MessageEntity `json:"caption_entities,omitempty"`
 	Duration        int             `json:"duration,omitempty"`
-
-	MediaAttachment io.Reader `json:"-"`
 }
 
 func (m *InputMediaVoiceNote) Attachment() io.Reader {
@@ -253,14 +252,14 @@ func (InputMediaVoiceNote) inputMediaTag() {}
 
 // InputMediaDocument https://core.telegram.org/bots/api#inputmediadocument
 type InputMediaDocument struct {
+	Thumbnail InputFile `json:"thumbnail,omitempty"`
+
+	MediaAttachment             io.Reader       `json:"-"`
 	Media                       string          `json:"media"`
-	Thumbnail                   InputFile       `json:"thumbnail,omitempty"`
 	Caption                     string          `json:"caption,omitempty"`
 	ParseMode                   ParseMode       `json:"parse_mode,omitempty"`
 	CaptionEntities             []MessageEntity `json:"caption_entities,omitempty"`
 	DisableContentTypeDetection bool            `json:"disable_content_type_detection,omitempty"`
-
-	MediaAttachment io.Reader `json:"-"`
 }
 
 func (m *InputMediaDocument) Attachment() io.Reader {
@@ -300,6 +299,8 @@ func (InputMediaDocument) inputMediaTag() {}
 
 // InputMediaLivePhoto https://core.telegram.org/bots/api#inputmedialivephoto
 type InputMediaLivePhoto struct {
+	MediaAttachment       io.Reader       `json:"-"`
+	PhotoAttachment       io.Reader       `json:"-"`
 	Media                 string          `json:"media"`
 	Photo                 string          `json:"photo"`
 	Caption               string          `json:"caption,omitempty"`
@@ -307,8 +308,6 @@ type InputMediaLivePhoto struct {
 	CaptionEntities       []MessageEntity `json:"caption_entities,omitempty"`
 	ShowCaptionAboveMedia bool            `json:"show_caption_above_media,omitempty"`
 	HasSpoiler            bool            `json:"has_spoiler,omitempty"`
-	MediaAttachment       io.Reader       `json:"-"`
-	PhotoAttachment       io.Reader       `json:"-"`
 }
 
 func (m *InputMediaLivePhoto) Attachment() io.Reader {
@@ -380,9 +379,9 @@ func (InputMediaLocation) inputMediaTag() {}
 
 // InputMediaSticker https://core.telegram.org/bots/api#inputmediasticker
 type InputMediaSticker struct {
+	MediaAttachment io.Reader `json:"-"`
 	Media           string    `json:"media"`
 	Emoji           string    `json:"emoji,omitempty"`
-	MediaAttachment io.Reader `json:"-"`
 }
 
 func (m *InputMediaSticker) Attachment() io.Reader {
@@ -417,14 +416,14 @@ func (InputMediaSticker) inputMediaTag() {}
 
 // InputMediaVenue https://core.telegram.org/bots/api#inputmediavenue
 type InputMediaVenue struct {
-	Latitude        float64 `json:"latitude"`
-	Longitude       float64 `json:"longitude"`
 	Title           string  `json:"title"`
 	Address         string  `json:"address"`
 	FoursquareID    string  `json:"foursquare_id,omitempty"`
 	FoursquareType  string  `json:"foursquare_type,omitempty"`
 	GooglePlaceID   string  `json:"google_place_id,omitempty"`
 	GooglePlaceType string  `json:"google_place_type,omitempty"`
+	Latitude        float64 `json:"latitude"`
+	Longitude       float64 `json:"longitude"`
 }
 
 func (m *InputMediaVenue) Attachment() io.Reader {

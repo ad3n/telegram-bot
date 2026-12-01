@@ -120,8 +120,8 @@ func (m *PassportElementErrorFile) MarshalCustom() ([]byte, error) {
 // PassportElementErrorFiles https://core.telegram.org/bots/api#passportelementerrorfiles
 type PassportElementErrorFiles struct {
 	Type       string   `json:"type"`
-	FileHashes []string `json:"file_hashes"`
 	Message    string   `json:"message"`
+	FileHashes []string `json:"file_hashes"`
 }
 
 func (PassportElementErrorFiles) passportElementErrorTag() {}
@@ -162,8 +162,8 @@ func (m *PassportElementErrorTranslationFile) MarshalCustom() ([]byte, error) {
 // PassportElementErrorTranslationFiles https://core.telegram.org/bots/api#passportelementerrortranslationfiles
 type PassportElementErrorTranslationFiles struct {
 	Type       string   `json:"type"`
-	FileHashes []string `json:"file_hashes"`
 	Message    string   `json:"message"`
+	FileHashes []string `json:"file_hashes"`
 }
 
 func (PassportElementErrorTranslationFiles) passportElementErrorTag() {}

@@ -12,9 +12,8 @@ type InputProfilePhoto interface {
 
 // InputProfilePhotoStatic https://core.telegram.org/bots/api#inputprofilephotostatic
 type InputProfilePhotoStatic struct {
-	Photo string `json:"photo"`
-
 	MediaAttachment io.Reader `json:"-"`
+	Photo           string    `json:"photo"`
 }
 
 func (i InputProfilePhotoStatic) GetMedia() string      { return i.Photo }
@@ -35,10 +34,9 @@ func (i InputProfilePhotoStatic) MarshalInputMedia() ([]byte, error) {
 
 // InputProfilePhotoAnimated https://core.telegram.org/bots/api#inputprofilephotoanimated
 type InputProfilePhotoAnimated struct {
-	Animation          string  `json:"animation"`
-	MainFrameTimestamp float64 `json:"main_frame_timestamp,omitempty"`
-
-	MediaAttachment io.Reader `json:"-"`
+	MediaAttachment    io.Reader `json:"-"`
+	Animation          string    `json:"animation"`
+	MainFrameTimestamp float64   `json:"main_frame_timestamp,omitempty"`
 }
 
 func (i InputProfilePhotoAnimated) GetMedia() string      { return i.Animation }

@@ -11,8 +11,6 @@ import (
 // message. Type holds the discriminator (reusing the RichBlockType values) and
 // the matching variant pointer is populated.
 type InputRichBlock struct {
-	Type RichBlockType
-
 	InputRichBlockParagraph                *InputRichBlockParagraph
 	InputRichBlockSectionHeading           *InputRichBlockSectionHeading
 	InputRichBlockPreformatted             *InputRichBlockPreformatted
@@ -37,6 +35,7 @@ type InputRichBlock struct {
 	InputRichBlockVideo                    *InputRichBlockVideo
 	InputRichBlockVoiceNote                *InputRichBlockVoiceNote
 	InputRichBlockThinking                 *InputRichBlockThinking
+	Type                                   RichBlockType
 }
 
 // MarshalJSON implements json.Marshaler. The value receiver ensures the encoding
@@ -210,23 +209,23 @@ func (rb *InputRichBlock) UnmarshalJSON(data []byte) error {
 //
 // An item in a list to be sent.
 type InputRichBlockListItem struct {
+	Type        string           `json:"type,omitempty"`
 	Blocks      []InputRichBlock `json:"blocks"`
+	Value       int              `json:"value,omitempty"`
 	HasCheckbox bool             `json:"has_checkbox,omitempty"`
 	IsChecked   bool             `json:"is_checked,omitempty"`
-	Value       int              `json:"value,omitempty"`
-	Type        string           `json:"type,omitempty"`
 }
 
 // InputRichBlockParagraph https://core.telegram.org/bots/api#inputrichblockparagraph
 type InputRichBlockParagraph struct {
-	Type RichBlockType `json:"type"` // always "paragraph"
 	Text RichText      `json:"text"`
+	Type RichBlockType `json:"type"` // always "paragraph"
 }
 
 // InputRichBlockSectionHeading https://core.telegram.org/bots/api#inputrichblocksectionheading
 type InputRichBlockSectionHeading struct {
-	Type RichBlockType `json:"type"` // always "heading"
 	Text RichText      `json:"text"`
+	Type RichBlockType `json:"type"` // always "heading"
 	Size int           `json:"size"`
 }
 
@@ -239,8 +238,8 @@ type InputRichBlockPreformatted struct {
 
 // InputRichBlockFooter https://core.telegram.org/bots/api#inputrichblockfooter
 type InputRichBlockFooter struct {
-	Type RichBlockType `json:"type"` // always "footer"
 	Text RichText      `json:"text"`
+	Type RichBlockType `json:"type"` // always "footer"
 }
 
 // InputRichBlockDivider https://core.telegram.org/bots/api#inputrichblockdivider
@@ -268,19 +267,20 @@ type InputRichBlockList struct {
 
 // InputRichBlockBlockQuotation https://core.telegram.org/bots/api#inputrichblockblockquotation
 type InputRichBlockBlockQuotation struct {
+	Credit *RichText        `json:"credit,omitempty"`
 	Type   RichBlockType    `json:"type"` // always "blockquote"
 	Blocks []InputRichBlock `json:"blocks"`
-	Credit *RichText        `json:"credit,omitempty"`
 }
 
 // InputRichBlockExpandableBlockQuotation https://core.telegram.org/bots/api#inputrichblockexpandableblockquotation
 type InputRichBlockExpandableBlockQuotation struct {
-	Type   RichBlockType    `json:"type"` // always "expandable_blockquote"
-	Blocks []InputRichBlock `json:"blocks"`
-	Credit *RichText        `json:"credit,omitempty"`
 
 	// Deprecated: Use Blocks. Text is not decoded or sent.
-	Text RichText `json:"-"`
+	Text   RichText  `json:"-"`
+	Credit *RichText `json:"credit,omitempty"`
+
+	Type   RichBlockType    `json:"type"` // always "expandable_blockquote"
+	Blocks []InputRichBlock `json:"blocks"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -294,33 +294,33 @@ func (q InputRichBlockExpandableBlockQuotation) MarshalJSON() ([]byte, error) {
 
 // InputRichBlockPullQuotation https://core.telegram.org/bots/api#inputrichblockpullquotation
 type InputRichBlockPullQuotation struct {
-	Type   RichBlockType `json:"type"` // always "pullquote"
 	Text   RichText      `json:"text"`
 	Credit *RichText     `json:"credit,omitempty"`
+	Type   RichBlockType `json:"type"` // always "pullquote"
 }
 
 // InputRichBlockCollage https://core.telegram.org/bots/api#inputrichblockcollage
 type InputRichBlockCollage struct {
+	Caption *RichBlockCaption `json:"caption,omitempty"`
 	Type    RichBlockType     `json:"type"` // always "collage"
 	Blocks  []InputRichBlock  `json:"blocks"`
-	Caption *RichBlockCaption `json:"caption,omitempty"`
 }
 
 // InputRichBlockSlideshow https://core.telegram.org/bots/api#inputrichblockslideshow
 type InputRichBlockSlideshow struct {
+	Caption *RichBlockCaption `json:"caption,omitempty"`
 	Type    RichBlockType     `json:"type"` // always "slideshow"
 	Blocks  []InputRichBlock  `json:"blocks"`
-	Caption *RichBlockCaption `json:"caption,omitempty"`
 }
 
 // InputRichBlockTable https://core.telegram.org/bots/api#inputrichblocktable
 type InputRichBlockTable struct {
+	Caption    *RichText              `json:"caption,omitempty"`
 	Type       RichBlockType          `json:"type"` // always "table"
 	Cells      [][]RichBlockTableCell `json:"cells"`
 	IsBordered bool                   `json:"is_bordered,omitempty"`
 	IsStriped  bool                   `json:"is_striped,omitempty"`
 	IsCompact  bool                   `json:"is_compact,omitempty"`
-	Caption    *RichText              `json:"caption,omitempty"`
 }
 
 // InputRichBlockDetails https://core.telegram.org/bots/api#inputrichblockdetails
@@ -333,65 +333,65 @@ type InputRichBlockDetails struct {
 
 // InputRichBlockMap https://core.telegram.org/bots/api#inputrichblockmap
 type InputRichBlockMap struct {
+	Caption  *RichBlockCaption `json:"caption,omitempty"`
 	Type     RichBlockType     `json:"type"` // always "map"
 	Location Location          `json:"location"`
 	Zoom     int               `json:"zoom"`
 	Width    int               `json:"width"`
 	Height   int               `json:"height"`
-	Caption  *RichBlockCaption `json:"caption,omitempty"`
 }
 
 // InputRichBlockButtons https://core.telegram.org/bots/api#inputrichblockbuttons
 type InputRichBlockButtons struct {
 	Type    RichBlockType       `json:"type"` // always "buttons"
-	Buttons []RichMessageButton `json:"buttons"`
 	Align   string              `json:"align,omitempty"`
+	Buttons []RichMessageButton `json:"buttons"`
 }
 
 // InputRichBlockAnimation https://core.telegram.org/bots/api#inputrichblockanimation
 type InputRichBlockAnimation struct {
-	Type      RichBlockType       `json:"type"` // always "animation"
 	Animation InputMediaAnimation `json:"animation"`
 	Caption   *RichBlockCaption   `json:"caption,omitempty"`
+	Type      RichBlockType       `json:"type"` // always "animation"
 }
 
 // InputRichBlockAudio https://core.telegram.org/bots/api#inputrichblockaudio
 type InputRichBlockAudio struct {
-	Type    RichBlockType     `json:"type"` // always "audio"
 	Audio   InputMediaAudio   `json:"audio"`
 	Caption *RichBlockCaption `json:"caption,omitempty"`
+	Type    RichBlockType     `json:"type"` // always "audio"
 }
 
 // InputRichBlockDocument https://core.telegram.org/bots/api#inputrichblockdocument
 type InputRichBlockDocument struct {
-	Type     RichBlockType      `json:"type"` // always "document"
 	Document InputMediaDocument `json:"document"`
 	Caption  *RichBlockCaption  `json:"caption,omitempty"`
+	Type     RichBlockType      `json:"type"` // always "document"
 }
 
 // InputRichBlockPhoto https://core.telegram.org/bots/api#inputrichblockphoto
 type InputRichBlockPhoto struct {
-	Type    RichBlockType     `json:"type"` // always "photo"
 	Photo   InputMediaPhoto   `json:"photo"`
 	Caption *RichBlockCaption `json:"caption,omitempty"`
+	Type    RichBlockType     `json:"type"` // always "photo"
 }
 
 // InputRichBlockVideo https://core.telegram.org/bots/api#inputrichblockvideo
 type InputRichBlockVideo struct {
-	Type    RichBlockType     `json:"type"` // always "video"
 	Video   InputMediaVideo   `json:"video"`
 	Caption *RichBlockCaption `json:"caption,omitempty"`
+	Type    RichBlockType     `json:"type"` // always "video"
 }
 
 // InputRichBlockVoiceNote https://core.telegram.org/bots/api#inputrichblockvoicenote
 type InputRichBlockVoiceNote struct {
-	Type      RichBlockType       `json:"type"` // always "voice_note"
 	VoiceNote InputMediaVoiceNote `json:"voice_note"`
 	Caption   *RichBlockCaption   `json:"caption,omitempty"`
+	Type      RichBlockType       `json:"type"` // always "voice_note"
 }
 
 // InputRichBlockThinking https://core.telegram.org/bots/api#inputrichblockthinking
 type InputRichBlockThinking struct {
-	Type RichBlockType `json:"type"` // always "thinking"
 	Text RichText      `json:"text"`
+	Type RichBlockType `json:"type"` // always "thinking"
 }

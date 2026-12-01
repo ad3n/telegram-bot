@@ -12,43 +12,45 @@ import (
 	"net/url"
 	"reflect"
 	"strings"
+	"sync"
 )
+
+const maxPooledAPIResultCapacity = 64 << 10
+
+var apiResponsePool = sync.Pool{New: func() any { return new(apiResponse) }}
 
 type (
 	apiResponse struct {
-		OK          bool            `json:"ok"`
-		Result      json.RawMessage `json:"result,omitempty"`
 		Description string          `json:"description,omitempty"`
-		ErrorCode   int             `json:"error_code,omitempty"`
+		Result      json.RawMessage `json:"result,omitempty"`
 		Parameters  struct {
 			RetryAfter      int `json:"retry_after,omitempty"`
 			MigrateToChatID int `json:"migrate_to_chat_id,omitempty"`
 		} `json:"parameters,omitempty"`
+		ErrorCode int  `json:"error_code,omitempty"`
+		OK        bool `json:"ok"`
 	}
 )
 
 func (b *Bot) rawRequest(ctx context.Context, method string, params any, dest any) error {
-	var bodyBuf bytes.Buffer
-	form := multipart.NewWriter(&bodyBuf)
-
-	var fieldsCount int
+	var requestBody io.Reader = http.NoBody
+	var contentType string
 	if params != nil && !reflect.ValueOf(params).IsNil() {
-		var errFormData error
-		fieldsCount, errFormData = buildRequestForm(form, params)
+		var bodyBuf bytes.Buffer
+		form := multipart.NewWriter(&bodyBuf)
+		fieldsCount, errFormData := buildRequestForm(form, params)
 		if errFormData != nil {
 			return fmt.Errorf("error build request form for method %s, %w", method, errFormData)
 		}
-	}
 
-	var requestBody io.Reader = http.NoBody
-	var contentType string
-	if fieldsCount > 0 {
-		if errFormClose := form.Close(); errFormClose != nil {
-			return fmt.Errorf("error form close for method %s, %w", method, errFormClose)
+		if fieldsCount > 0 {
+			if errFormClose := form.Close(); errFormClose != nil {
+				return fmt.Errorf("error form close for method %s, %w", method, errFormClose)
+			}
+
+			requestBody = bytes.NewReader(bodyBuf.Bytes())
+			contentType = form.FormDataContentType()
 		}
-
-		requestBody = bytes.NewReader(bodyBuf.Bytes())
-		contentType = form.FormDataContentType()
 	}
 
 	u := b.url + "/bot" + b.token + "/"
@@ -92,9 +94,19 @@ func (b *Bot) rawRequest(ctx context.Context, method string, params any, dest an
 		return fmt.Errorf("error read response body for method %s, %w", method, errReadBody)
 	}
 
-	r := apiResponse{}
+	r := apiResponsePool.Get().(*apiResponse)
+	defer func() {
+		result := r.Result
+		*r = apiResponse{}
+		if cap(result) <= maxPooledAPIResultCapacity {
+			clear(result[:cap(result)])
+			r.Result = result[:0]
+		}
 
-	errDecode := json.Unmarshal(body, &r)
+		apiResponsePool.Put(r)
+	}()
+
+	errDecode := json.Unmarshal(body, r)
 	if errDecode != nil {
 		return fmt.Errorf("error decode response body for method %s, %s, %w", method, body, errDecode)
 	}

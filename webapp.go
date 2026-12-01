@@ -10,7 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -31,29 +31,29 @@ var (
 
 // WebAppChat https://core.telegram.org/bots/webapps#webappchat
 type WebAppChat struct {
-	ID       int64           `json:"id"`
 	Type     models.ChatType `json:"type"`
 	Title    string          `json:"title"`
 	Username string          `json:"username,omitempty"`
 	PhotoURL string          `json:"photo_url,omitempty"`
+	ID       int64           `json:"id"`
 }
 
 // WebAppInitData https://core.telegram.org/bots/webapps#webappinitdata
 //
 // User, Receiver and Chat are nil when the field is absent or null.
 type WebAppInitData struct {
-	QueryID                string      `json:"query_id,omitempty"`
-	ChatJoinRequestQueryID string      `json:"chat_join_request_query_id,omitempty"`
 	User                   *WebAppUser `json:"user,omitempty"`
 	Receiver               *WebAppUser `json:"receiver,omitempty"`
 	Chat                   *WebAppChat `json:"chat,omitempty"`
+	QueryID                string      `json:"query_id,omitempty"`
+	ChatJoinRequestQueryID string      `json:"chat_join_request_query_id,omitempty"`
 	ChatType               string      `json:"chat_type,omitempty"`
 	ChatInstance           string      `json:"chat_instance,omitempty"`
 	StartParam             string      `json:"start_param,omitempty"`
-	CanSendAfter           int         `json:"can_send_after,omitempty"` // seconds
-	AuthDate               int         `json:"auth_date"`
 	Hash                   string      `json:"hash"`
 	Signature              string      `json:"signature"`
+	CanSendAfter           int         `json:"can_send_after,omitempty"` // seconds
+	AuthDate               int         `json:"auth_date"`
 }
 
 // ValidateWebAppInitData parses Mini App init data and checks its hash with the bot token.
@@ -80,13 +80,7 @@ func ValidateWebAppInitData(initData, token string) (*WebAppInitData, error) {
 		return nil, ErrorWebAppInitDataUnsigned
 	}
 
-	check := make(map[string]string, len(fields))
-	for k, v := range fields {
-		if k != "hash" {
-			check[k] = v
-		}
-	}
-	expected := webAppHMAC(token, webAppDataCheckString(check))
+	expected := webAppHMAC(token, webAppDataCheckString(fields, false))
 	if !hmac.Equal([]byte(expected), []byte(hash)) {
 		return nil, ErrorWebAppInitDataInvalid
 	}
@@ -125,13 +119,7 @@ func ValidateWebAppInitDataSignature(initData string, botID int64, publicKey ed2
 		return nil, ErrorWebAppInitDataInvalid
 	}
 
-	check := make(map[string]string, len(fields))
-	for k, v := range fields {
-		if k != "hash" && k != "signature" {
-			check[k] = v
-		}
-	}
-	dcs := strconv.FormatInt(botID, 10) + ":WebAppData\n" + webAppDataCheckString(check)
+	dcs := strconv.FormatInt(botID, 10) + ":WebAppData\n" + webAppDataCheckString(fields, true)
 	if !ed25519.Verify(publicKey, []byte(dcs), sig) {
 		return nil, ErrorWebAppInitDataInvalid
 	}
@@ -239,18 +227,41 @@ func newWebAppInitData(fields map[string]string) (*WebAppInitData, error) {
 	return d, nil
 }
 
-func webAppDataCheckString(fields map[string]string) string {
-	keys := make([]string, 0, len(fields))
-	for key := range fields {
-		keys = append(keys, key)
+func webAppDataCheckString(fields map[string]string, excludeSignature bool) string {
+	var smallKeys [12]string
+	keys := smallKeys[:0]
+	if len(fields) > len(smallKeys) {
+		keys = make([]string, 0, len(fields))
 	}
-	sort.Strings(keys)
 
-	lines := make([]string, len(keys))
-	for i, key := range keys {
-		lines[i] = key + "=" + fields[key]
+	size := 0
+	for key, value := range fields {
+		if key == "hash" || excludeSignature && key == "signature" {
+			continue
+		}
+
+		keys = append(keys, key)
+		size += len(key) + len(value) + 2
 	}
-	return strings.Join(lines, "\n")
+
+	if len(keys) == 0 {
+		return ""
+	}
+
+	slices.Sort(keys)
+	var result strings.Builder
+	result.Grow(size - 1)
+	for i, key := range keys {
+		if i > 0 {
+			result.WriteByte('\n')
+		}
+
+		result.WriteString(key)
+		result.WriteByte('=')
+		result.WriteString(fields[key])
+	}
+
+	return result.String()
 }
 
 func webAppHMAC(token, dataCheckString string) string {

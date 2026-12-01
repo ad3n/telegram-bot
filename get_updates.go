@@ -26,9 +26,9 @@ var (
 
 type (
 	getUpdatesParams struct {
+		AllowedUpdates AllowedUpdates `json:"allowed_updates,omitempty"`
 		Offset         int64          `json:"offset,omitempty"`
 		Timeout        int            `json:"timeout,omitempty"`
-		AllowedUpdates AllowedUpdates `json:"allowed_updates,omitempty"`
 	}
 
 	AllowedUpdates []string

@@ -26,16 +26,16 @@ var (
 
 type (
 	WebAppUser struct {
-		ID                    int64  `json:"id"`
-		IsBot                 bool   `json:"is_bot"`
 		FirstName             string `json:"first_name"`
 		LastName              string `json:"last_name"`
 		Username              string `json:"username"`
 		LanguageCode          string `json:"language_code"`
+		PhotoURL              string `json:"photo_url"`
+		ID                    int64  `json:"id"`
+		IsBot                 bool   `json:"is_bot"`
 		IsPremium             bool   `json:"is_premium"`
 		AddedToAttachmentMenu bool   `json:"added_to_attachment_menu"`
 		AllowsWriteToPM       bool   `json:"allows_write_to_pm"`
-		PhotoURL              string `json:"photo_url"`
 	}
 )
 
@@ -148,7 +148,7 @@ func ValidateWebappRequest(values url.Values, token string) (user *WebAppUser, o
 		return nil, false
 	}
 
-	expected := webAppHMAC(token, webAppDataCheckString(fields))
+	expected := webAppHMAC(token, webAppDataCheckString(fields, false))
 	if !hmac.Equal([]byte(expected), []byte(values.Get("hash"))) {
 		return nil, false
 	}

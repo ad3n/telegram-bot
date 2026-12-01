@@ -169,6 +169,36 @@ func TestValidateWebAppInitData_Minimal(t *testing.T) {
 	}
 }
 
+func TestWebAppDataCheckStringAllocations(t *testing.T) {
+	fields := map[string]string{"a": "1", "a0": "2", "auth_date": "123", "start_param": ""}
+	var result string
+	n := testing.AllocsPerRun(100, func() { result = webAppDataCheckString(fields, false) })
+	if result != "a=1\na0=2\nauth_date=123\nstart_param=" {
+		t.Fatalf("check string = %q", result)
+	}
+
+	if n > 1 {
+		t.Fatalf("check string = %v allocations, want at most 1", n)
+	}
+}
+
+func TestValidateWebAppInitData_ManySignedFields(t *testing.T) {
+	fields := map[string]string{"auth_date": "1770000000"}
+	for i := range 20 {
+		fields[fmt.Sprintf("extra_%02d", i)] = strconv.Itoa(i)
+	}
+
+	raw := signWebAppQuery(testWebAppToken, fields)
+	data, err := ValidateWebAppInitData(raw, testWebAppToken)
+	if err != nil || data == nil || data.AuthDate != 1770000000 {
+		t.Fatalf("valid init data rejected: data = %+v, err = %v", data, err)
+	}
+
+	tampered := reencode(t, raw, func(values url.Values) { values.Set("extra_19", "tampered") })
+	data, err = ValidateWebAppInitData(tampered, testWebAppToken)
+	requireWebAppError(t, data, err, ErrorWebAppInitDataInvalid)
+}
+
 func TestValidateWebAppInitData_AuthDateIntRange(t *testing.T) {
 	const maxInt32 = 1<<31 - 1
 	for _, authDate := range []int64{maxInt32, maxInt32 + 1} {

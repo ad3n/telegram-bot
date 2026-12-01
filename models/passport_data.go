@@ -10,16 +10,16 @@ type PassportFile struct {
 
 // EncryptedPassportElement https://core.telegram.org/bots/api#encryptedpassportelement
 type EncryptedPassportElement struct {
+	FrontSide   *PassportFile  `json:"front_side,omitempty"`
+	ReverseSide *PassportFile  `json:"reverse_side,omitempty"`
+	Selfie      *PassportFile  `json:"selfie,omitempty"`
 	Type        string         `json:"type"`
 	Data        string         `json:"data,omitempty"`
 	PhoneNumber string         `json:"phone_number,omitempty"`
 	Email       string         `json:"email,omitempty"`
-	Files       []PassportFile `json:"files,omitempty"`
-	FrontSide   *PassportFile  `json:"front_side,omitempty"`
-	ReverseSide *PassportFile  `json:"reverse_side,omitempty"`
-	Selfie      *PassportFile  `json:"selfie,omitempty"`
-	Translation []PassportFile `json:"translation,omitempty"`
 	Hash        string         `json:"hash"`
+	Files       []PassportFile `json:"files,omitempty"`
+	Translation []PassportFile `json:"translation,omitempty"`
 }
 
 // EncryptedCredentials https://core.telegram.org/bots/api#encryptedcredentials
@@ -31,6 +31,6 @@ type EncryptedCredentials struct {
 
 // PassportData https://core.telegram.org/bots/api#passportdata
 type PassportData struct {
-	Data        []EncryptedPassportElement `json:"data"`
 	Credentials EncryptedCredentials       `json:"credentials"`
+	Data        []EncryptedPassportElement `json:"data"`
 }

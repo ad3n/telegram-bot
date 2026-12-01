@@ -7,13 +7,13 @@ type SentGuestMessage struct {
 
 // LivePhoto https://core.telegram.org/bots/api#livephoto
 type LivePhoto struct {
-	Photo        []PhotoSize `json:"photo,omitempty"`
 	FileID       string      `json:"file_id"`
 	FileUniqueID string      `json:"file_unique_id"`
+	MimeType     string      `json:"mime_type,omitempty"`
+	Photo        []PhotoSize `json:"photo,omitempty"`
 	Width        int         `json:"width"`
 	Height       int         `json:"height"`
 	Duration     int         `json:"duration"`
-	MimeType     string      `json:"mime_type,omitempty"`
 	FileSize     int         `json:"file_size,omitempty"`
 }
 
@@ -32,6 +32,6 @@ type InputPaidMediaLivePhoto struct {
 
 // BotAccessSettings https://core.telegram.org/bots/api#botaccesssettings
 type BotAccessSettings struct {
-	IsAccessRestricted bool   `json:"is_access_restricted"`
 	AddedUsers         []User `json:"added_users,omitempty"`
+	IsAccessRestricted bool   `json:"is_access_restricted"`
 }

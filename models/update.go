@@ -2,7 +2,6 @@ package models
 
 // Update https://core.telegram.org/bots/api#update
 type Update struct {
-	ID                       int64                        `json:"update_id"`
 	Message                  *Message                     `json:"message,omitempty"`
 	EditedMessage            *Message                     `json:"edited_message,omitempty"`
 	ChannelPost              *Message                     `json:"channel_post,omitempty"`
@@ -32,6 +31,7 @@ type Update struct {
 	RemovedChatBoost         *ChatBoostRemoved            `json:"removed_chat_boost,omitempty"`
 	Subscription             *BotSubscriptionUpdated      `json:"subscription,omitempty"`
 	StoppedMessageGeneration *MessageGenerationStopped    `json:"stopped_message_generation,omitempty"`
+	ID                       int64                        `json:"update_id"`
 }
 
 // allowed_updates https://core.telegram.org/bots/api#update

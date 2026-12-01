@@ -26,8 +26,8 @@ type InputRichMessage struct {
 // Media referenced from the markdown or html fields of an InputRichMessage via
 // tg://photo?id=, tg://video?id=, tg://audio?id= and tg://document?id= links.
 type InputRichMessageMedia struct {
-	ID    string     `json:"id"`
 	Media InputMedia `json:"media"`
+	ID    string     `json:"id"`
 }
 
 // InputRichMessageContent https://core.telegram.org/bots/api#inputrichmessagecontent
@@ -51,11 +51,11 @@ type RichBlockCaption struct {
 // An item of a list.
 type RichBlockListItem struct {
 	Label       string      `json:"label"`
+	Type        string      `json:"type,omitempty"`
 	Blocks      []RichBlock `json:"blocks"`
+	Value       int         `json:"value,omitempty"`
 	HasCheckbox bool        `json:"has_checkbox,omitempty"`
 	IsChecked   bool        `json:"is_checked,omitempty"`
-	Value       int         `json:"value,omitempty"`
-	Type        string      `json:"type,omitempty"`
 }
 
 // RichBlockTableCell https://core.telegram.org/bots/api#richblocktablecell
@@ -63,11 +63,11 @@ type RichBlockListItem struct {
 // Cell in a table.
 type RichBlockTableCell struct {
 	Text     *RichText `json:"text,omitempty"`
-	IsHeader bool      `json:"is_header,omitempty"`
-	Colspan  int       `json:"colspan,omitempty"`
-	Rowspan  int       `json:"rowspan,omitempty"`
 	Align    string    `json:"align"`
 	Valign   string    `json:"valign"`
+	Colspan  int       `json:"colspan,omitempty"`
+	Rowspan  int       `json:"rowspan,omitempty"`
+	IsHeader bool      `json:"is_header,omitempty"`
 }
 
 // RichMessageButton https://core.telegram.org/bots/api#richmessagebutton
@@ -76,9 +76,6 @@ type RichBlockTableCell struct {
 // must be set to specify the type of the button.
 type RichMessageButton struct {
 	Text                         RichText                     `json:"text"`
-	Style                        string                       `json:"style,omitempty"`
-	URL                          string                       `json:"url,omitempty"`
-	CallbackData                 string                       `json:"callback_data,omitempty"`
 	WebApp                       *WebAppInfo                  `json:"web_app,omitempty"`
 	LoginURL                     *LoginURL                    `json:"login_url,omitempty"`
 	SwitchInlineQuery            *string                      `json:"switch_inline_query,omitempty"`
@@ -86,4 +83,7 @@ type RichMessageButton struct {
 	SwitchInlineQueryChosenChat  *SwitchInlineQueryChosenChat `json:"switch_inline_query_chosen_chat,omitempty"`
 	CopyText                     *CopyTextButton              `json:"copy_text,omitempty"`
 	Disabled                     *DisabledButton              `json:"disabled,omitempty"`
+	Style                        string                       `json:"style,omitempty"`
+	URL                          string                       `json:"url,omitempty"`
+	CallbackData                 string                       `json:"callback_data,omitempty"`
 }

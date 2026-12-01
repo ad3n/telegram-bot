@@ -2,13 +2,13 @@ package models
 
 // ChatJoinRequest https://core.telegram.org/bots/api#chatjoinrequest
 type ChatJoinRequest struct {
+	InviteLink *ChatInviteLink `json:"invite_link,omitempty"`
+	Bio        string          `json:"bio,omitempty"`
+	QueryID    string          `json:"query_id,omitempty"`
 	Chat       Chat            `json:"chat"`
 	From       User            `json:"from"`
 	UserChatID int64           `json:"user_chat_id"`
 	Date       int             `json:"date"`
-	Bio        string          `json:"bio,omitempty"`
-	InviteLink *ChatInviteLink `json:"invite_link,omitempty"`
-	QueryID    string          `json:"query_id,omitempty"`
 }
 
 // ChatJoinRequestQueryResult https://core.telegram.org/bots/api#answerchatjoinrequestquery
@@ -31,14 +31,14 @@ type ChatPhoto struct {
 // ChatInviteLink https://core.telegram.org/bots/api#chatinvitelink
 type ChatInviteLink struct {
 	InviteLink              string `json:"invite_link"`
-	Creator                 User   `json:"creator"`
-	CreatesJoinRequest      bool   `json:"creates_join_request"`
-	IsPrimary               bool   `json:"is_primary"`
-	IsRevoked               bool   `json:"is_revoked"`
 	Name                    string `json:"name,omitempty"`
+	Creator                 User   `json:"creator"`
 	ExpireDate              int    `json:"expire_date,omitempty"`
 	MemberLimit             int    `json:"member_limit,omitempty"`
 	PendingJoinRequestCount int    `json:"pending_join_request_count,omitempty"`
+	CreatesJoinRequest      bool   `json:"creates_join_request"`
+	IsPrimary               bool   `json:"is_primary"`
+	IsRevoked               bool   `json:"is_revoked"`
 }
 
 // ChatAdministratorRights https://core.telegram.org/bots/api#chatadministratorrights
@@ -85,8 +85,8 @@ type ChatPermissions struct {
 
 // ChatLocation https://core.telegram.org/bots/api#chatlocation
 type ChatLocation struct {
-	Location Location `json:"location"`
 	Address  string   `json:"address"`
+	Location Location `json:"location"`
 }
 
 type Birthdate struct {
@@ -106,71 +106,71 @@ const (
 
 // Chat https://core.telegram.org/bots/api#chat
 type Chat struct {
-	ID               int64    `json:"id"`
 	Type             ChatType `json:"type"`
 	Title            string   `json:"title,omitempty"`
 	Username         string   `json:"username,omitempty"`
 	FirstName        string   `json:"first_name,omitempty"`
 	LastName         string   `json:"last_name,omitempty"`
+	ID               int64    `json:"id"`
 	IsForum          bool     `json:"is_forum,omitempty"`
 	IsDirectMessages bool     `json:"is_direct_messages,omitempty"`
 }
 
 // ChatFullInfo https://core.telegram.org/bots/api#chatfullinfo
 type ChatFullInfo struct {
-	ID                                 int64                 `json:"id"`
-	Type                               ChatType              `json:"type"`
-	Title                              string                `json:"title,omitempty"`
-	Username                           string                `json:"username,omitempty"`
-	FirstName                          string                `json:"first_name,omitempty"`
-	LastName                           string                `json:"last_name,omitempty"`
-	IsForum                            bool                  `json:"is_forum,omitempty"`
-	IsDirectMessages                   bool                  `json:"is_direct_messages,omitempty"`
 	Community                          *Community            `json:"community,omitempty"`
 	Photo                              *ChatPhoto            `json:"photo,omitempty"`
-	ActiveUsernames                    []string              `json:"active_usernames,omitempty"`
-	Birthdate                          Birthdate             `json:"birthdate,omitempty"`
 	BusinessIntro                      *BusinessIntro        `json:"business_intro,omitempty"`
 	BusinessLocation                   *BusinessLocation     `json:"business_location,omitempty"`
 	BusinessOpeningHours               *BusinessOpeningHours `json:"business_opening_hours,omitempty"`
 	PersonalChat                       *Chat                 `json:"personal_chat,omitempty"`
 	ParentChat                         *Chat                 `json:"parent_chat,omitempty"`
-	AvailableReactions                 []ReactionType        `json:"available_reactions,omitempty"`
-	AccentColorID                      int                   `json:"accent_color_id,omitempty"`
-	MaxReactionCount                   int                   `json:"max_reaction_count"`
-	BackgroundCustomEmojiID            string                `json:"background_custom_emoji_id,omitempty"`
-	ProfileAccentColorID               int                   `json:"profile_accent_color_id,omitempty"`
-	ProfileBackgroundCustomEmojiID     string                `json:"profile_background_custom_emoji_id,omitempty"`
-	EmojiStatusCustomEmojiID           string                `json:"emoji_status_custom_emoji_id,omitempty"`
-	EmojiStatusExpirationDate          int                   `json:"emoji_status_expiration_date,omitempty"`
 	UniqueGiftColors                   *UniqueGiftColors     `json:"unique_gift_colors,omitempty"`
-	Bio                                string                `json:"bio"`
-	HasPrivateForwards                 bool                  `json:"has_private_forwards,omitempty"`
-	HasRestrictedVoiceAndVideoMessages bool                  `json:"has_restricted_voice_and_video_messages,omitempty"`
-	JoinToSendMessages                 bool                  `json:"join_to_send_messages"`
-	JoinByRequest                      bool                  `json:"join_by_request"`
-	Description                        string                `json:"description,omitempty"`
-	InviteLink                         string                `json:"invite_link,omitempty"`
 	PinnedMessage                      *Message              `json:"pinned_message,omitempty"`
 	Permissions                        *ChatPermissions      `json:"permissions,omitempty"`
-	AcceptedGiftTypes                  AcceptedGiftTypes     `json:"accepted_gift_types"`
-	CanSendPaidMedia                   bool                  `json:"can_send_paid_media,omitempty"`
-	SlowModeDelay                      int                   `json:"slow_mode_delay,omitempty"`
-	UnrestrictBoostCount               int                   `json:"unrestrict_boost_count,omitempty"`
-	MessageAutoDeleteTime              int                   `json:"message_auto_delete_time,omitempty"`
-	HasAggressiveAntiSpamEnabled       bool                  `json:"has_aggressive_anti_spam_enabled,omitempty"`
-	HasHiddenMembers                   bool                  `json:"has_hidden_members,omitempty"`
-	HasProtectedContent                bool                  `json:"has_protected_content,omitempty"`
-	HasVisibleHistory                  bool                  `json:"has_visible_history,omitempty"`
-	StickerSetName                     string                `json:"sticker_set_name,omitempty"`
-	CanSetStickerSet                   bool                  `json:"can_set_sticker_set,omitempty"`
-	CustomEmojiStickerSetName          string                `json:"custom_emoji_sticker_set_name,omitempty"`
-	LinkedChatID                       int64                 `json:"linked_chat_id,omitempty"`
 	Location                           *ChatLocation         `json:"location,omitempty"`
-	PaidMessageStarCount               int                   `json:"paid_message_star_count,omitempty"`
 	GuardBot                           *User                 `json:"guard_bot,omitempty"`
 	Rating                             *UserRating           `json:"rating,omitempty"`
 	FirstProfileAudio                  *Audio                `json:"first_profile_audio,omitempty"`
 	TonWalletCard                      *TonWalletCard        `json:"ton_wallet_card,omitempty"`
 	ShareTheme                         *ChatShareTheme       `json:"share_theme,omitempty"`
+	Type                               ChatType              `json:"type"`
+	Title                              string                `json:"title,omitempty"`
+	Username                           string                `json:"username,omitempty"`
+	FirstName                          string                `json:"first_name,omitempty"`
+	LastName                           string                `json:"last_name,omitempty"`
+	BackgroundCustomEmojiID            string                `json:"background_custom_emoji_id,omitempty"`
+	ProfileBackgroundCustomEmojiID     string                `json:"profile_background_custom_emoji_id,omitempty"`
+	EmojiStatusCustomEmojiID           string                `json:"emoji_status_custom_emoji_id,omitempty"`
+	Bio                                string                `json:"bio"`
+	Description                        string                `json:"description,omitempty"`
+	InviteLink                         string                `json:"invite_link,omitempty"`
+	StickerSetName                     string                `json:"sticker_set_name,omitempty"`
+	CustomEmojiStickerSetName          string                `json:"custom_emoji_sticker_set_name,omitempty"`
+	ActiveUsernames                    []string              `json:"active_usernames,omitempty"`
+	AvailableReactions                 []ReactionType        `json:"available_reactions,omitempty"`
+	Birthdate                          Birthdate             `json:"birthdate,omitempty"`
+	ID                                 int64                 `json:"id"`
+	AccentColorID                      int                   `json:"accent_color_id,omitempty"`
+	MaxReactionCount                   int                   `json:"max_reaction_count"`
+	ProfileAccentColorID               int                   `json:"profile_accent_color_id,omitempty"`
+	EmojiStatusExpirationDate          int                   `json:"emoji_status_expiration_date,omitempty"`
+	SlowModeDelay                      int                   `json:"slow_mode_delay,omitempty"`
+	UnrestrictBoostCount               int                   `json:"unrestrict_boost_count,omitempty"`
+	MessageAutoDeleteTime              int                   `json:"message_auto_delete_time,omitempty"`
+	LinkedChatID                       int64                 `json:"linked_chat_id,omitempty"`
+	PaidMessageStarCount               int                   `json:"paid_message_star_count,omitempty"`
+	AcceptedGiftTypes                  AcceptedGiftTypes     `json:"accepted_gift_types"`
+	IsForum                            bool                  `json:"is_forum,omitempty"`
+	IsDirectMessages                   bool                  `json:"is_direct_messages,omitempty"`
+	HasPrivateForwards                 bool                  `json:"has_private_forwards,omitempty"`
+	HasRestrictedVoiceAndVideoMessages bool                  `json:"has_restricted_voice_and_video_messages,omitempty"`
+	JoinToSendMessages                 bool                  `json:"join_to_send_messages"`
+	JoinByRequest                      bool                  `json:"join_by_request"`
+	CanSendPaidMedia                   bool                  `json:"can_send_paid_media,omitempty"`
+	HasAggressiveAntiSpamEnabled       bool                  `json:"has_aggressive_anti_spam_enabled,omitempty"`
+	HasHiddenMembers                   bool                  `json:"has_hidden_members,omitempty"`
+	HasProtectedContent                bool                  `json:"has_protected_content,omitempty"`
+	HasVisibleHistory                  bool                  `json:"has_visible_history,omitempty"`
+	CanSetStickerSet                   bool                  `json:"can_set_sticker_set,omitempty"`
 }

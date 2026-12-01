@@ -2,11 +2,11 @@ package models
 
 // ChecklistTask https://core.telegram.org/bots/api#checklisttask
 type ChecklistTask struct {
-	ID              int             `json:"id"`
-	Text            string          `json:"text"`
-	TextEntities    []MessageEntity `json:"text_entities,omitempty"`
 	CompletedByUser *User           `json:"completed_by_user,omitempty"`
 	CompletedByChat *Chat           `json:"completed_by_chat,omitempty"`
+	Text            string          `json:"text"`
+	TextEntities    []MessageEntity `json:"text_entities,omitempty"`
+	ID              int             `json:"id"`
 	CompletionDate  int             `json:"completion_date,omitempty"`
 }
 
@@ -21,10 +21,10 @@ type Checklist struct {
 
 // InputChecklistTask https://core.telegram.org/bots/api#inputchecklisttask
 type InputChecklistTask struct {
-	ID           int             `json:"id"`
 	Text         string          `json:"text"`
 	ParseMode    ParseMode       `json:"parse_mode,omitempty"`
 	TextEntities []MessageEntity `json:"text_entities,omitempty"`
+	ID           int             `json:"id"`
 }
 
 // InputChecklist https://core.telegram.org/bots/api#inputchecklist

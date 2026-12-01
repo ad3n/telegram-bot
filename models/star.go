@@ -18,8 +18,6 @@ const (
 
 // TransactionPartner https://core.telegram.org/bots/api#transactionpartner
 type TransactionPartner struct {
-	Type TransactionPartnerType
-
 	User             *TransactionPartnerUser             `json:"user,omitempty"`
 	Chat             *TransactionPartnerChat             `json:"chat,omitempty"`
 	AffiliateProgram *TransactionPartnerAffiliateProgram `json:"affiliate_program,omitempty"`
@@ -27,6 +25,7 @@ type TransactionPartner struct {
 	TelegramAds      *TransactionPartnerTelegramAds      `json:"telegram_ads,omitempty"`
 	TelegramApi      *TransactionPartnerTelegramApi      `json:"telegram_api,omitempty"`
 	Other            *TransactionPartnerOther            `json:"other,omitempty"`
+	Type             TransactionPartnerType
 }
 
 func (m *TransactionPartner) UnmarshalJSON(data []byte) error {
@@ -82,36 +81,36 @@ type AffiliateInfo struct {
 
 // TransactionPartnerUser https://core.telegram.org/bots/api#transactionpartneruser
 type TransactionPartnerUser struct {
+	Affiliate                   *AffiliateInfo         `json:"affiliate,omitempty"`
 	Type                        TransactionPartnerType `json:"type"`
 	TransactionType             string                 `json:"transaction_type"`
-	User                        User                   `json:"user"`
-	Affiliate                   *AffiliateInfo         `json:"affiliate,omitempty"`
 	InvoicePayload              string                 `json:"invoice_payload,omitempty"`
-	SubscriptionPeriod          int                    `json:"subscription_period,omitempty"`
-	PaidMedia                   []*PaidMedia           `json:"paid_media,omitempty"`
 	PaidMediaPayload            string                 `json:"paid_media_payload,omitempty"`
 	Gift                        string                 `json:"gift,omitempty"`
+	PaidMedia                   []*PaidMedia           `json:"paid_media,omitempty"`
+	User                        User                   `json:"user"`
+	SubscriptionPeriod          int                    `json:"subscription_period,omitempty"`
 	PremiumSubscriptionDuration int                    `json:"premium_subscription_duration,omitempty"`
 }
 
 // TransactionPartnerChat https://core.telegram.org/bots/api#transactionpartnerchat
 type TransactionPartnerChat struct {
+	Gift *Gift                  `json:"gift,omitempty"`
 	Type TransactionPartnerType `json:"type"`
 	Chat Chat                   `json:"chat"`
-	Gift *Gift                  `json:"gift,omitempty"`
 }
 
 // TransactionPartnerAffiliateProgram https://core.telegram.org/bots/api#transactionpartneraffiliateprogram
 type TransactionPartnerAffiliateProgram struct {
-	Type               TransactionPartnerType `json:"type"`
 	SponsorUser        *User                  `json:"sponsor_user,omitempty"`
+	Type               TransactionPartnerType `json:"type"`
 	CommissionPerMille int                    `json:"commission_per_mille"`
 }
 
 // TransactionPartnerFragment https://core.telegram.org/bots/api#transactionpartnerfragment
 type TransactionPartnerFragment struct {
-	Type            TransactionPartnerType  `json:"type"`
 	WithdrawalState *RevenueWithdrawalState `json:"withdrawal_state,omitempty"`
+	Type            TransactionPartnerType  `json:"type"`
 }
 
 // TransactionPartnerTelegramAds https://core.telegram.org/bots/api#transactionpartnertelegramads
@@ -140,11 +139,10 @@ const (
 
 // RevenueWithdrawalState https://core.telegram.org/bots/api#revenuewithdrawalstate
 type RevenueWithdrawalState struct {
-	Type RevenueWithdrawalStateType `json:"type"`
-
 	Pending   *RevenueWithdrawalStatePending   `json:"pending,omitempty"`
 	Succeeded *RevenueWithdrawalStateSucceeded `json:"succeeded,omitempty"`
 	Failed    *RevenueWithdrawalStateFailed    `json:"failed,omitempty"`
+	Type      RevenueWithdrawalStateType       `json:"type"`
 }
 
 func (m *RevenueWithdrawalState) UnmarshalJSON(data []byte) error {
@@ -185,8 +183,8 @@ type RevenueWithdrawalStatePending struct {
 // RevenueWithdrawalStateSucceeded https://core.telegram.org/bots/api#revenuewithdrawalstatesucceeded
 type RevenueWithdrawalStateSucceeded struct {
 	Type RevenueWithdrawalStateType `json:"type"`
-	Date int                        `json:"date"`
 	URL  string                     `json:"url"`
+	Date int                        `json:"date"`
 }
 
 // RevenueWithdrawalStateFailed https://core.telegram.org/bots/api#revenuewithdrawalstatefailed
@@ -196,12 +194,12 @@ type RevenueWithdrawalStateFailed struct {
 
 // StarTransaction https://core.telegram.org/bots/api#startransaction
 type StarTransaction struct {
+	Source         *TransactionPartner `json:"source,omitempty"`
+	Receiver       *TransactionPartner `json:"receiver,omitempty"`
 	ID             string              `json:"id"`
 	Amount         int                 `json:"amount"`
 	NanostarAmount int                 `json:"nanostar_amount,omitempty"`
 	Date           int                 `json:"date"`
-	Source         *TransactionPartner `json:"source,omitempty"`
-	Receiver       *TransactionPartner `json:"receiver,omitempty"`
 }
 
 // StarTransactions https://core.telegram.org/bots/api#startransactions

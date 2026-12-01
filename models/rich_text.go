@@ -47,10 +47,6 @@ const (
 // the plain-string and array forms, set in PlainText and Array respectively, and
 // otherwise holds the discriminator with the matching variant pointer populated.
 type RichText struct {
-	Type      RichTextType
-	PlainText string
-	Array     []RichText
-
 	RichTextBold                   *RichTextBold
 	RichTextItalic                 *RichTextItalic
 	RichTextUnderline              *RichTextUnderline
@@ -78,6 +74,9 @@ type RichText struct {
 	RichTextAnchorLink             *RichTextAnchorLink
 	RichTextReference              *RichTextReference
 	RichTextReferenceLink          *RichTextReferenceLink
+	Type                           RichTextType
+	PlainText                      string
+	Array                          []RichText
 }
 
 // MarshalJSON implements json.Marshaler. The value receiver ensures the encoding
@@ -273,71 +272,71 @@ func (rt *RichText) UnmarshalJSON(data []byte) error {
 
 // RichTextBold https://core.telegram.org/bots/api#richtextbold
 type RichTextBold struct {
-	Type RichTextType `json:"type"`
 	Text RichText     `json:"text"`
+	Type RichTextType `json:"type"`
 }
 
 // RichTextItalic https://core.telegram.org/bots/api#richtextitalic
 type RichTextItalic struct {
-	Type RichTextType `json:"type"`
 	Text RichText     `json:"text"`
+	Type RichTextType `json:"type"`
 }
 
 // RichTextUnderline https://core.telegram.org/bots/api#richtextunderline
 type RichTextUnderline struct {
-	Type RichTextType `json:"type"`
 	Text RichText     `json:"text"`
+	Type RichTextType `json:"type"`
 }
 
 // RichTextStrikethrough https://core.telegram.org/bots/api#richtextstrikethrough
 type RichTextStrikethrough struct {
-	Type RichTextType `json:"type"`
 	Text RichText     `json:"text"`
+	Type RichTextType `json:"type"`
 }
 
 // RichTextSpoiler https://core.telegram.org/bots/api#richtextspoiler
 type RichTextSpoiler struct {
-	Type RichTextType `json:"type"`
 	Text RichText     `json:"text"`
+	Type RichTextType `json:"type"`
 }
 
 // RichTextDateTime https://core.telegram.org/bots/api#richtextdatetime
 type RichTextDateTime struct {
-	Type           RichTextType `json:"type"`
 	Text           RichText     `json:"text"`
-	UnixTime       int          `json:"unix_time"`
+	Type           RichTextType `json:"type"`
 	DateTimeFormat string       `json:"date_time_format"`
+	UnixTime       int          `json:"unix_time"`
 }
 
 // RichTextTextMention https://core.telegram.org/bots/api#richtexttextmention
 type RichTextTextMention struct {
-	Type RichTextType `json:"type"`
 	Text RichText     `json:"text"`
 	User *User        `json:"user"`
+	Type RichTextType `json:"type"`
 }
 
 // RichTextSubscript https://core.telegram.org/bots/api#richtextsubscript
 type RichTextSubscript struct {
-	Type RichTextType `json:"type"`
 	Text RichText     `json:"text"`
+	Type RichTextType `json:"type"`
 }
 
 // RichTextSuperscript https://core.telegram.org/bots/api#richtextsuperscript
 type RichTextSuperscript struct {
-	Type RichTextType `json:"type"`
 	Text RichText     `json:"text"`
+	Type RichTextType `json:"type"`
 }
 
 // RichTextMarked https://core.telegram.org/bots/api#richtextmarked
 type RichTextMarked struct {
-	Type RichTextType `json:"type"`
 	Text RichText     `json:"text"`
+	Type RichTextType `json:"type"`
 }
 
 // RichTextCode https://core.telegram.org/bots/api#richtextcode
 type RichTextCode struct {
-	Type RichTextType `json:"type"`
 	Text RichText     `json:"text"`
+	Type RichTextType `json:"type"`
 }
 
 // RichTextCustomEmoji https://core.telegram.org/bots/api#richtextcustomemoji
@@ -418,8 +417,8 @@ type RichTextBotCommand struct {
 
 // RichTextButton https://core.telegram.org/bots/api#richtextbutton
 type RichTextButton struct {
-	Type   RichTextType      `json:"type"`
 	Button RichMessageButton `json:"button"`
+	Type   RichTextType      `json:"type"`
 }
 
 // RichTextAnchor https://core.telegram.org/bots/api#richtextanchor

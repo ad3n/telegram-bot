@@ -18,11 +18,10 @@ type InputMenuButton interface {
 
 // MenuButton https://core.telegram.org/bots/api#menubutton
 type MenuButton struct {
-	Type MenuButtonType
-
 	Commands *MenuButtonCommands
 	WebApp   *MenuButtonWebApp
 	Default  *MenuButtonDefault
+	Type     MenuButtonType
 }
 
 func (c *MenuButton) UnmarshalJSON(data []byte) error {

@@ -15,9 +15,8 @@ type InputPaidMedia interface {
 
 // InputPaidMediaPhoto https://core.telegram.org/bots/api#inputpaidmediaphoto
 type InputPaidMediaPhoto struct {
-	Media string `json:"media"`
-
 	MediaAttachment io.Reader `json:"-"`
+	Media           string    `json:"media"`
 }
 
 func (m *InputPaidMediaPhoto) inputPaidMediaTag() {}
@@ -44,16 +43,16 @@ func (m *InputPaidMediaPhoto) MarshalInputMedia() ([]byte, error) {
 
 // InputPaidMediaVideo https://core.telegram.org/bots/api#inputpaidmediavideo
 type InputPaidMediaVideo struct {
+	Thumbnail InputFile `json:"thumbnail,omitempty"`
+
+	MediaAttachment   io.Reader `json:"-"`
 	Media             string    `json:"media"`
-	Thumbnail         InputFile `json:"thumbnail,omitempty"`
 	Cover             string    `json:"cover,omitempty"`
 	StartTimestamp    int       `json:"start_timestamp,omitempty"`
 	Width             int       `json:"width,omitempty"`
 	Height            int       `json:"height,omitempty"`
 	Duration          int       `json:"duration,omitempty"`
 	SupportsStreaming bool      `json:"supports_streaming,omitempty"`
-
-	MediaAttachment io.Reader `json:"-"`
 }
 
 func (m *InputPaidMediaVideo) inputPaidMediaTag() {}
@@ -95,11 +94,10 @@ const (
 
 // PaidMedia https://core.telegram.org/bots/api#paidmedia
 type PaidMedia struct {
-	Type PaidMediaType
-
 	Preview *PaidMediaPreview
 	Photo   *PaidMediaPhoto
 	Video   *PaidMediaVideo
+	Type    PaidMediaType
 }
 
 func (p *PaidMedia) UnmarshalJSON(data []byte) error {
@@ -157,14 +155,14 @@ type PaidMediaVideo struct {
 
 // PaidMediaInfo https://core.telegram.org/bots/api#paidmediainfo
 type PaidMediaInfo struct {
-	StarCount int         `json:"star_count"`
 	PaidMedia []PaidMedia `json:"paid_media"`
+	StarCount int         `json:"star_count"`
 }
 
 // PaidMediaPurchased https://core.telegram.org/bots/api#paidmediapurchased
 type PaidMediaPurchased struct {
-	From             User   `json:"from"`
 	PaidMediaPayload string `json:"paid_media_payload"`
+	From             User   `json:"from"`
 }
 
 // PaidMessagePriceChanged https://core.telegram.org/bots/api#paidmessagepricechanged

@@ -15,10 +15,9 @@ const (
 
 // MaybeInaccessibleMessage https://core.telegram.org/bots/api#maybeinaccessiblemessage
 type MaybeInaccessibleMessage struct {
-	Type MaybeInaccessibleMessageType
-
 	Message             *Message
 	InaccessibleMessage *InaccessibleMessage
+	Type                MaybeInaccessibleMessageType
 }
 
 func (mim *MaybeInaccessibleMessage) UnmarshalJSON(data []byte) error {
@@ -83,56 +82,30 @@ type ChatOwnerChanged struct {
 
 // Message https://core.telegram.org/bots/api#message
 type Message struct {
-	ID                            int                            `json:"message_id"`
-	MessageThreadID               int                            `json:"message_thread_id,omitempty"`
 	DirectMessagesTopic           *DirectMessagesTopic           `json:"direct_messages_topic,omitempty"`
 	From                          *User                          `json:"from,omitempty"`
 	SenderChat                    *Chat                          `json:"sender_chat,omitempty"`
-	SenderBoostCount              int                            `json:"sender_boost_count,omitempty"`
 	SenderBusinessBot             *User                          `json:"sender_business_bot,omitempty"`
-	SenderTag                     string                         `json:"sender_tag,omitempty"`
 	ReceiverUser                  *User                          `json:"receiver_user,omitempty"`
-	EphemeralMessageID            int                            `json:"ephemeral_message_id,omitempty"`
-	Date                          int                            `json:"date"`
-	BusinessConnectionID          string                         `json:"business_connection_id,omitempty"`
-	Chat                          Chat                           `json:"chat"`
 	ForwardOrigin                 *MessageOrigin                 `json:"forward_origin,omitempty"`
-	IsTopicMessage                bool                           `json:"is_topic_message,omitempty"`
-	IsAutomaticForward            bool                           `json:"is_automatic_forward,omitempty"`
 	ReplyToMessage                *Message                       `json:"reply_to_message,omitempty"`
 	ExternalReply                 *ExternalReplyInfo             `json:"external_reply,omitempty"`
 	Quote                         *TextQuote                     `json:"quote,omitempty"`
 	ReplyToStory                  *Story                         `json:"reply_to_story,omitempty"`
-	ReplyToChecklistTaskID        int                            `json:"reply_to_checklist_task_id,omitempty"`
 	ViaBot                        *User                          `json:"via_bot,omitempty"`
-	EditDate                      int                            `json:"edit_date,omitempty"`
-	HasProtectedContent           bool                           `json:"has_protected_content,omitempty"`
-	IsFromOffline                 bool                           `json:"is_from_offline,omitempty"`
-	IsPaidPost                    bool                           `json:"is_paid_post,omitempty"`
-	MediaGroupID                  string                         `json:"media_group_id,omitempty"`
-	AuthorSignature               string                         `json:"author_signature,omitempty"`
-	PaidStarCount                 int                            `json:"paid_star_count,omitempty"`
-	Text                          string                         `json:"text,omitempty"`
-	Entities                      []MessageEntity                `json:"entities,omitempty"`
 	RichMessage                   *RichMessage                   `json:"rich_message,omitempty"`
 	LinkPreviewOptions            *LinkPreviewOptions            `json:"link_preview_options,omitempty"`
 	SuggestedPostInfo             *SuggestedPostInfo             `json:"suggested_post_info,omitempty"`
-	EffectID                      string                         `json:"effect_id,omitempty"`
 	Animation                     *Animation                     `json:"animation,omitempty"`
 	Audio                         *Audio                         `json:"audio,omitempty"`
 	Document                      *Document                      `json:"document,omitempty"`
 	PaidMedia                     *PaidMediaInfo                 `json:"paid_media,omitempty"`
-	Photo                         []PhotoSize                    `json:"photo,omitempty"`
 	Sticker                       *Sticker                       `json:"sticker,omitempty"`
 	Story                         *Story                         `json:"story,omitempty"`
 	Video                         *Video                         `json:"video,omitempty"`
 	VideoNote                     *VideoNote                     `json:"video_note,omitempty"`
 	Voice                         *Voice                         `json:"voice,omitempty"`
 	Widget                        *Widget                        `json:"widget,omitempty"`
-	Caption                       string                         `json:"caption,omitempty"`
-	CaptionEntities               []MessageEntity                `json:"caption_entities,omitempty"`
-	ShowCaptionAboveMedia         bool                           `json:"show_caption_above_media,omitempty"`
-	HasMediaSpoiler               bool                           `json:"has_media_spoiler,omitempty"`
 	Checklist                     *Checklist                     `json:"checklist,omitempty"`
 	Contact                       *Contact                       `json:"contact,omitempty"`
 	Dice                          *Dice                          `json:"dice,omitempty"`
@@ -140,17 +113,8 @@ type Message struct {
 	Poll                          *Poll                          `json:"poll,omitempty"`
 	Venue                         *Venue                         `json:"venue,omitempty"`
 	Location                      *Location                      `json:"location,omitempty"`
-	NewChatMembers                []User                         `json:"new_chat_members,omitempty"`
 	LeftChatMember                *User                          `json:"left_chat_member,omitempty"`
-	NewChatTitle                  string                         `json:"new_chat_title,omitempty"`
-	NewChatPhoto                  []PhotoSize                    `json:"new_chat_photo,omitempty"`
-	DeleteChatPhoto               bool                           `json:"delete_chat_photo,omitempty"`
-	GroupChatCreated              bool                           `json:"group_chat_created,omitempty"`
-	SupergroupChatCreated         bool                           `json:"supergroup_chat_created,omitempty"`
-	ChannelChatCreated            bool                           `json:"channel_chat_created,omitempty"`
 	MessageAutoDeleteTimerChanged *MessageAutoDeleteTimerChanged `json:"message_auto_delete_timer_changed,omitempty"`
-	MigrateToChatID               int64                          `json:"migrate_to_chat_id,omitempty"`
-	MigrateFromChatID             int64                          `json:"migrate_from_chat_id,omitempty"`
 	PinnedMessage                 *MaybeInaccessibleMessage      `json:"pinned_message,omitempty"`
 	Invoice                       *Invoice                       `json:"invoice,omitempty"`
 	SuccessfulPayment             *SuccessfulPayment             `json:"successful_payment,omitempty"`
@@ -160,7 +124,6 @@ type Message struct {
 	Gift                          *GiftInfo                      `json:"gift,omitempty"`
 	UniqueGift                    *UniqueGiftInfo                `json:"unique_gift,omitempty"`
 	GiftUpgradeSent               *GiftInfo                      `json:"gift_upgrade_sent,omitempty"`
-	ConnectedWebsite              string                         `json:"connected_website,omitempty"`
 	WriteAccessAllowed            *WriteAccessAllowed            `json:"write_access_allowed,omitempty"`
 	PassportData                  *PassportData                  `json:"passport_data,omitempty"`
 	ProximityAlertTriggered       *ProximityAlertTriggered       `json:"proximity_alert_triggered,omitempty"`
@@ -202,10 +165,46 @@ type Message struct {
 	PollOptionDeleted             *PollOptionDeleted             `json:"poll_option_deleted,omitempty"`
 	GuestBotCallerUser            *User                          `json:"guest_bot_caller_user,omitempty"`
 	GuestBotCallerChat            *Chat                          `json:"guest_bot_caller_chat,omitempty"`
-	GuestQueryID                  string                         `json:"guest_query_id,omitempty"`
-	ReplyToPollOptionID           string                         `json:"reply_to_poll_option_id,omitempty"`
 	LivePhoto                     *LivePhoto                     `json:"live_photo,omitempty"`
 	ReplyMarkup                   *InlineKeyboardMarkup          `json:"reply_markup,omitempty"`
+	SenderTag                     string                         `json:"sender_tag,omitempty"`
+	BusinessConnectionID          string                         `json:"business_connection_id,omitempty"`
+	MediaGroupID                  string                         `json:"media_group_id,omitempty"`
+	AuthorSignature               string                         `json:"author_signature,omitempty"`
+	Text                          string                         `json:"text,omitempty"`
+	EffectID                      string                         `json:"effect_id,omitempty"`
+	Caption                       string                         `json:"caption,omitempty"`
+	NewChatTitle                  string                         `json:"new_chat_title,omitempty"`
+	ConnectedWebsite              string                         `json:"connected_website,omitempty"`
+	GuestQueryID                  string                         `json:"guest_query_id,omitempty"`
+	ReplyToPollOptionID           string                         `json:"reply_to_poll_option_id,omitempty"`
+	Chat                          Chat                           `json:"chat"`
+	Entities                      []MessageEntity                `json:"entities,omitempty"`
+	Photo                         []PhotoSize                    `json:"photo,omitempty"`
+	CaptionEntities               []MessageEntity                `json:"caption_entities,omitempty"`
+	NewChatMembers                []User                         `json:"new_chat_members,omitempty"`
+	NewChatPhoto                  []PhotoSize                    `json:"new_chat_photo,omitempty"`
+	ID                            int                            `json:"message_id"`
+	MessageThreadID               int                            `json:"message_thread_id,omitempty"`
+	SenderBoostCount              int                            `json:"sender_boost_count,omitempty"`
+	EphemeralMessageID            int                            `json:"ephemeral_message_id,omitempty"`
+	Date                          int                            `json:"date"`
+	ReplyToChecklistTaskID        int                            `json:"reply_to_checklist_task_id,omitempty"`
+	EditDate                      int                            `json:"edit_date,omitempty"`
+	PaidStarCount                 int                            `json:"paid_star_count,omitempty"`
+	MigrateToChatID               int64                          `json:"migrate_to_chat_id,omitempty"`
+	MigrateFromChatID             int64                          `json:"migrate_from_chat_id,omitempty"`
+	IsTopicMessage                bool                           `json:"is_topic_message,omitempty"`
+	IsAutomaticForward            bool                           `json:"is_automatic_forward,omitempty"`
+	HasProtectedContent           bool                           `json:"has_protected_content,omitempty"`
+	IsFromOffline                 bool                           `json:"is_from_offline,omitempty"`
+	IsPaidPost                    bool                           `json:"is_paid_post,omitempty"`
+	ShowCaptionAboveMedia         bool                           `json:"show_caption_above_media,omitempty"`
+	HasMediaSpoiler               bool                           `json:"has_media_spoiler,omitempty"`
+	DeleteChatPhoto               bool                           `json:"delete_chat_photo,omitempty"`
+	GroupChatCreated              bool                           `json:"group_chat_created,omitempty"`
+	SupergroupChatCreated         bool                           `json:"supergroup_chat_created,omitempty"`
+	ChannelChatCreated            bool                           `json:"channel_chat_created,omitempty"`
 }
 
 // PreparedInlineMessage https://core.telegram.org/bots/api#preparedinlinemessage
@@ -216,6 +215,6 @@ type PreparedInlineMessage struct {
 
 // DirectMessagesTopic https://core.telegram.org/bots/api#directmessagestopic
 type DirectMessagesTopic struct {
-	TopicID int   `json:"topic_id"`
 	User    *User `json:"user,omitempty"`
+	TopicID int   `json:"topic_id"`
 }

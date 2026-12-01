@@ -18,10 +18,10 @@ type (
 	webhookReplyKey struct{}
 
 	webhookReply struct {
+		contentType string
+		body        []byte
 		mx          sync.Mutex
 		closed      bool
-		body        []byte
-		contentType string
 	}
 )
 

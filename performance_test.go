@@ -4,10 +4,10 @@ import (
 	"context"
 	"io"
 	"mime/multipart"
+	"regexp"
 	"testing"
 
 	"github.com/ad3n/telegram-bot/models"
-	"regexp"
 )
 
 var (
@@ -88,5 +88,44 @@ func TestRegexHandlerNoAllocation(t *testing.T) {
 	upd := &models.Update{Message: &models.Message{Text: "/start hello"}}
 	if n := testing.AllocsPerRun(100, func() { benchmarkMatch = h.match(upd) }); n != 0 {
 		t.Fatalf("regex handler: %v allocations", n)
+	}
+}
+
+func BenchmarkBotID(b *testing.B) {
+	bot := &Bot{token: "123456:token"}
+	b.ReportAllocs()
+	for b.Loop() {
+		bot.ID()
+	}
+}
+
+func TestBotIDNoAllocation(t *testing.T) {
+	bot := &Bot{token: "123456:token"}
+	if n := testing.AllocsPerRun(100, func() { bot.ID() }); n != 0 {
+		t.Fatalf("ID: %v allocations", n)
+	}
+}
+
+func BenchmarkRawRequestGetMe(b *testing.B) {
+	bot := &Bot{
+		token:  "123456:token",
+		client: fixedAPIResponse(`{"ok":true,"result":{"id":123456,"is_bot":true,"first_name":"Bot","username":"bot"}}`),
+	}
+	ctx := context.Background()
+	b.ReportAllocs()
+	for b.Loop() {
+		if _, err := bot.GetMe(ctx); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func BenchmarkValidateWebAppInitData(b *testing.B) {
+	query := signWebAppQuery(testWebAppToken, fullWebAppPairs())
+	b.ReportAllocs()
+	for b.Loop() {
+		if _, err := ValidateWebAppInitData(query, testWebAppToken); err != nil {
+			b.Fatal(err)
+		}
 	}
 }

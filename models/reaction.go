@@ -15,11 +15,10 @@ const (
 
 // ReactionType https://core.telegram.org/bots/api#reactiontype
 type ReactionType struct {
-	Type ReactionTypeType
-
 	ReactionTypeEmoji       *ReactionTypeEmoji
 	ReactionTypeCustomEmoji *ReactionTypeCustomEmoji
 	ReactionTypePaid        *ReactionTypePaid
+	Type                    ReactionTypeType
 }
 
 func (rt *ReactionType) MarshalJSON() ([]byte, error) {
@@ -84,13 +83,13 @@ type ReactionTypePaid struct {
 
 // MessageReactionUpdated https://core.telegram.org/bots/api#messagereactionupdated
 type MessageReactionUpdated struct {
-	Chat        Chat           `json:"chat"`
-	MessageID   int            `json:"message_id"`
 	User        *User          `json:"user,omitempty"`
 	ActorChat   *Chat          `json:"actor_chat,omitempty"`
-	Date        int            `json:"date"`
+	Chat        Chat           `json:"chat"`
 	OldReaction []ReactionType `json:"old_reaction"`
 	NewReaction []ReactionType `json:"new_reaction"`
+	MessageID   int            `json:"message_id"`
+	Date        int            `json:"date"`
 }
 
 // ReactionCount https://core.telegram.org/bots/api#reactioncount
@@ -102,7 +101,7 @@ type ReactionCount struct {
 // MessageReactionCountUpdated https://core.telegram.org/bots/api#messagereactioncountupdated
 type MessageReactionCountUpdated struct {
 	Chat      Chat            `json:"chat"`
+	Reactions []ReactionCount `json:"reactions"`
 	MessageID int             `json:"message_id"`
 	Date      int             `json:"date"`
-	Reactions []ReactionCount `json:"reactions"`
 }

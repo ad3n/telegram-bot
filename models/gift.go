@@ -18,19 +18,19 @@ type GiftBackground struct {
 
 // Gift https://core.telegram.org/bots/api#gift
 type Gift struct {
+	Background             *GiftBackground `json:"background,omitempty"`
+	PublisherChat          *Chat           `json:"publisher_chat,omitempty"`
 	ID                     string          `json:"id"`
 	Sticker                Sticker         `json:"sticker"`
 	StarCount              int             `json:"star_count"`
 	UpgradeStarCount       int             `json:"upgrade_star_count,omitempty"`
-	IsPremium              bool            `json:"is_premium,omitempty"`
-	HasColors              bool            `json:"has_colors,omitempty"`
 	TotalCount             int             `json:"total_count,omitempty"`
 	RemainingCount         int             `json:"remaining_count,omitempty"`
 	PersonalTotalCount     int             `json:"personal_total_count,omitempty"`
 	PersonalRemainingCount int             `json:"personal_remaining_count,omitempty"`
-	Background             *GiftBackground `json:"background,omitempty"`
 	UniqueGiftVariantCount int             `json:"unique_gift_variant_count,omitempty"`
-	PublisherChat          *Chat           `json:"publisher_chat,omitempty"`
+	IsPremium              bool            `json:"is_premium,omitempty"`
+	HasColors              bool            `json:"has_colors,omitempty"`
 }
 
 // AcceptedGiftTypes https://core.telegram.org/bots/api#acceptedgifttypes
@@ -43,10 +43,9 @@ type AcceptedGiftTypes struct {
 
 // OwnedGift https://core.telegram.org/bots/api#ownedgift
 type OwnedGift struct {
-	Type OwnedGiftType `json:"type"`
-
 	OwnedGiftRegular *OwnedGiftRegular
 	OwnedGiftUnique  *OwnedGiftUnique
+	Type             OwnedGiftType `json:"type"`
 }
 
 func (g *OwnedGift) UnmarshalJSON(data []byte) error {
@@ -89,77 +88,77 @@ const (
 
 // OwnedGiftRegular https://core.telegram.org/bots/api#ownedgiftregular
 type OwnedGiftRegular struct {
-	Type                    OwnedGiftType   `json:"type"`
 	Gift                    Gift            `json:"gift"`
-	OwnedGiftID             string          `json:"owned_gift_id,omitempty"`
 	SenderUser              *User           `json:"sender_user,omitempty"`
-	SendDate                int             `json:"send_date"`
+	Type                    OwnedGiftType   `json:"type"`
+	OwnedGiftID             string          `json:"owned_gift_id,omitempty"`
 	Text                    string          `json:"text,omitempty"`
 	Entities                []MessageEntity `json:"entities,omitempty"`
+	SendDate                int             `json:"send_date"`
+	ConvertStarCount        int             `json:"convert_star_count,omitempty"`
+	PrepaidUpgradeStarCount int             `json:"prepaid_upgrade_star_count,omitempty"`
+	UniqueGiftNumber        int             `json:"unique_gift_number,omitempty"`
+	TransferStarCount       int             `json:"transfer_star_count,omitempty"`
 	IsPrivate               bool            `json:"is_private,omitempty"`
 	IsSaved                 bool            `json:"is_saved,omitempty"`
 	CanBeUpgraded           bool            `json:"can_be_upgraded,omitempty"`
 	WasRefunded             bool            `json:"was_refunded,omitempty"`
-	ConvertStarCount        int             `json:"convert_star_count,omitempty"`
-	PrepaidUpgradeStarCount int             `json:"prepaid_upgrade_star_count,omitempty"`
 	IsUpgradeSeparate       bool            `json:"is_upgrade_separate,omitempty"`
-	UniqueGiftNumber        int             `json:"unique_gift_number,omitempty"`
 	CanBeTransferred        bool            `json:"can_be_transferred,omitempty"`
-	TransferStarCount       int             `json:"transfer_star_count,omitempty"`
 }
 
 // OwnedGiftUnique https://core.telegram.org/bots/api#ownedgiftunique
 type OwnedGiftUnique struct {
-	Type              OwnedGiftType `json:"type"`
 	Gift              UniqueGift    `json:"gift"`
-	OwnedGiftID       string        `json:"owned_gift_id,omitempty"`
 	SenderUser        *User         `json:"sender_user,omitempty"`
+	Type              OwnedGiftType `json:"type"`
+	OwnedGiftID       string        `json:"owned_gift_id,omitempty"`
 	SendDate          int           `json:"send_date"`
-	IsSaved           bool          `json:"is_saved,omitempty"`
-	CanBeTransferred  bool          `json:"can_be_transferred,omitempty"`
 	TransferStarCount int           `json:"transfer_star_count,omitempty"`
 	NextTransferDate  int           `json:"next_transfer_date,omitempty"`
+	IsSaved           bool          `json:"is_saved,omitempty"`
+	CanBeTransferred  bool          `json:"can_be_transferred,omitempty"`
 }
 
 // OwnedGifts https://core.telegram.org/bots/api#ownedgifts
 type OwnedGifts struct {
-	TotalCount int         `json:"total_count"`
-	Gifts      []OwnedGift `json:"gifts"`
 	NextOffset string      `json:"next_offset,omitempty"`
+	Gifts      []OwnedGift `json:"gifts"`
+	TotalCount int         `json:"total_count"`
 }
 
 // UniqueGiftColors https://core.telegram.org/bots/api#uniquegiftcolors
 type UniqueGiftColors struct {
 	ModelCustomEmojiID    string `json:"model_custom_emoji_id"`
 	SymbolCustomEmojiID   string `json:"symbol_custom_emoji_id"`
-	LightThemeMainColor   int    `json:"light_theme_main_color"`
 	LightThemeOtherColors []int  `json:"light_theme_other_colors"`
-	DarkThemeMainColor    int    `json:"dark_theme_main_color"`
 	DarkThemeOtherColors  []int  `json:"dark_theme_other_colors"`
+	LightThemeMainColor   int    `json:"light_theme_main_color"`
+	DarkThemeMainColor    int    `json:"dark_theme_main_color"`
 }
 
 // UniqueGift https://core.telegram.org/bots/api#uniquegift
 type UniqueGift struct {
+	Colors           *UniqueGiftColors  `json:"colors,omitempty"`
+	PublisherChat    *Chat              `json:"publisher_chat,omitempty"`
+	Model            UniqueGiftModel    `json:"model"`
 	GiftID           string             `json:"gift_id"`
 	BaseName         string             `json:"base_name"`
 	Name             string             `json:"name"`
-	Number           int                `json:"number"`
-	Model            UniqueGiftModel    `json:"model"`
 	Symbol           UniqueGiftSymbol   `json:"symbol"`
 	Backdrop         UniqueGiftBackdrop `json:"backdrop"`
+	Number           int                `json:"number"`
 	IsPremium        bool               `json:"is_premium,omitempty"`
 	IsFromBlockchain bool               `json:"is_from_blockchain,omitempty"`
 	IsBurned         bool               `json:"is_burned,omitempty"`
-	Colors           *UniqueGiftColors  `json:"colors,omitempty"`
-	PublisherChat    *Chat              `json:"publisher_chat,omitempty"`
 }
 
 // UniqueGiftModel https://core.telegram.org/bots/api#uniquegiftmodel
 type UniqueGiftModel struct {
 	Name           string  `json:"name"`
+	Rarity         string  `json:"rarity,omitempty"`
 	Sticker        Sticker `json:"sticker"`
 	RarityPerMille int     `json:"rarity_per_mille"`
-	Rarity         string  `json:"rarity,omitempty"`
 }
 
 // UniqueGiftSymbol https://core.telegram.org/bots/api#uniquegiftsymbol
@@ -188,14 +187,14 @@ type UniqueGiftBackdrop struct {
 type GiftInfo struct {
 	Gift                    Gift            `json:"gift"`
 	OwnedGiftID             string          `json:"owned_gift_id,omitempty"`
-	ConvertStarCount        int             `json:"convert_star_count,omitempty"`
-	PrepaidUpgradeStarCount int             `json:"prepaid_upgrade_star_count,omitempty"`
-	IsUpgradeSeparate       bool            `json:"is_upgrade_separate,omitempty"`
-	CanBeUpgraded           bool            `json:"can_be_upgraded,omitempty"`
 	Text                    string          `json:"text,omitempty"`
 	Entities                []MessageEntity `json:"entities,omitempty"`
-	IsPrivate               bool            `json:"is_private,omitempty"`
+	ConvertStarCount        int             `json:"convert_star_count,omitempty"`
+	PrepaidUpgradeStarCount int             `json:"prepaid_upgrade_star_count,omitempty"`
 	UniqueGiftNumber        int             `json:"unique_gift_number,omitempty"`
+	IsUpgradeSeparate       bool            `json:"is_upgrade_separate,omitempty"`
+	CanBeUpgraded           bool            `json:"can_be_upgraded,omitempty"`
+	IsPrivate               bool            `json:"is_private,omitempty"`
 }
 
 // UniqueGiftInfo https://core.telegram.org/bots/api#uniquegiftinfo
@@ -203,11 +202,11 @@ type UniqueGiftInfo struct {
 	Gift               UniqueGift      `json:"gift"`
 	Origin             string          `json:"origin"`
 	Text               string          `json:"text,omitempty"`
-	Entities           []MessageEntity `json:"entities,omitempty"`
-	IsPrivate          bool            `json:"is_private,omitempty"`
 	LastResaleCurrency string          `json:"last_resale_currency,omitempty"`
-	LastResaleAmount   int             `json:"last_resale_amount,omitempty"`
 	OwnedGiftID        string          `json:"owned_gift_id,omitempty"`
+	Entities           []MessageEntity `json:"entities,omitempty"`
+	LastResaleAmount   int             `json:"last_resale_amount,omitempty"`
 	TransferStarCount  int             `json:"transfer_star_count,omitempty"`
 	NextTransferDate   int             `json:"next_transfer_date,omitempty"`
+	IsPrivate          bool            `json:"is_private,omitempty"`
 }

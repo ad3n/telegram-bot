@@ -20,11 +20,11 @@ type ChatBackground struct {
 
 // BackgroundType https://core.telegram.org/bots/api#backgroundtype
 type BackgroundType struct {
-	Type      BackgroundTypeType
 	Fill      *BackgroundTypeFill
 	Wallpaper *BackgroundTypeWallpaper
 	Pattern   *BackgroundTypePattern
 	Theme     *BackgroundTypeChatTheme
+	Type      BackgroundTypeType
 }
 
 func (cb *BackgroundType) UnmarshalJSON(data []byte) error {
@@ -77,8 +77,8 @@ func (cb *BackgroundType) MarshalJSON() ([]byte, error) {
 
 // BackgroundTypeFill https://core.telegram.org/bots/api#backgroundtypefill
 type BackgroundTypeFill struct {
-	Type             BackgroundTypeType `json:"type"`
 	Fill             BackgroundFill     `json:"fill"`
+	Type             BackgroundTypeType `json:"type"`
 	DarkThemeDimming int                `json:"dark_theme_dimming"`
 }
 
@@ -93,9 +93,9 @@ type BackgroundTypeWallpaper struct {
 
 // BackgroundTypePattern https://core.telegram.org/bots/api#backgroundtypepattern
 type BackgroundTypePattern struct {
+	Fill       BackgroundFill     `json:"fill"`
 	Type       BackgroundTypeType `json:"type"`
 	Document   Document           `json:"document"`
-	Fill       BackgroundFill     `json:"fill"`
 	Intensity  int                `json:"intensity"`
 	IsInverted bool               `json:"is_inverted,omitempty"`
 	IsMoving   bool               `json:"is_moving,omitempty"`
@@ -116,10 +116,10 @@ const (
 )
 
 type BackgroundFill struct {
-	Type             BackgroundFillType
 	Solid            *BackgroundFillSolid
 	Gradient         *BackgroundFillGradient
 	FreeformGradient *BackgroundFillFreeformGradient
+	Type             BackgroundFillType
 }
 
 func (bf *BackgroundFill) UnmarshalJSON(data []byte) error {

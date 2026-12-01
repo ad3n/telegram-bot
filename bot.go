@@ -36,39 +36,43 @@ type (
 	MatchFunc func(update *models.Update) bool
 
 	Bot struct {
-		lastUpdateID int64
-
-		usernameMx sync.RWMutex
-		usernames  []string
-
-		url                string
-		token              string
-		pollTimeout        time.Duration
-		skipGetMe          bool
-		webhookSecretToken string
-		testEnvironment    bool
-		workers            int
-		notAsyncHandlers   bool
+		client HttpClient
 
 		defaultHandlerFunc HandlerFunc
 
 		errorsHandler ErrorsHandler
 		debugHandler  DebugHandler
 
+		updatesRun *updatesRun
+
+		url                string
+		token              string
+		webhookSecretToken string
+		usernames          []string
+
 		middlewares []Middleware
 
-		handlersMx sync.RWMutex
-		handlers   []handler
-
-		client           HttpClient
-		isDebug          bool
-		checkInitTimeout time.Duration
+		handlers []handler
 
 		allowedUpdates AllowedUpdates
 
+		lastUpdateID int64
+
+		pollTimeout      time.Duration
+		workers          int
+		checkInitTimeout time.Duration
+
 		updatesChanCap int
-		updatesMx      sync.Mutex
-		updatesRun     *updatesRun
+
+		usernameMx sync.RWMutex
+
+		handlersMx       sync.RWMutex
+		updatesMx        sync.Mutex
+		skipGetMe        bool
+		testEnvironment  bool
+		notAsyncHandlers bool
+
+		isDebug bool
 	}
 )
 
@@ -115,7 +119,8 @@ func New(token string, options ...Option) (*Bot, error) {
 }
 
 func (b *Bot) ID() int64 {
-	i, err := strconv.ParseInt(strings.Split(b.token, ":")[0], 10, 64)
+	prefix, _, _ := strings.Cut(b.token, ":")
+	i, err := strconv.ParseInt(prefix, 10, 64)
 	if err != nil {
 		return 0
 	}

@@ -3,6 +3,8 @@ package bot
 import (
 	"bytes"
 	"context"
+	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"strings"
@@ -16,7 +18,59 @@ type (
 		requestURI string
 		gotReq     *http.Request
 	}
+
+	fixedAPIResponse string
 )
+
+func (body fixedAPIResponse) Do(*http.Request) (*http.Response, error) {
+	return &http.Response{
+		StatusCode: http.StatusOK,
+		Body:       io.NopCloser(strings.NewReader(string(body))),
+	}, nil
+}
+
+func TestRawRequestResponseIsolation(t *testing.T) {
+	ctx := context.Background()
+	b := &Bot{token: "123456:token"}
+	for range 20 {
+		b.client = fixedAPIResponse(`{"ok":true,"result":{"id":123456}}`)
+		var first json.RawMessage
+		if err := b.rawRequest(ctx, "getMe", nil, &first); err != nil {
+			t.Fatal(err)
+		}
+
+		b.client = fixedAPIResponse(`{"result":{"id":2}}`)
+		if err := b.rawRequest(ctx, "getMe", nil, nil); err == nil {
+			t.Fatal("response with omitted ok flag succeeded")
+		}
+
+		b.client = fixedAPIResponse(`{"ok":false,"error_code":429,"description":"slow down","parameters":{"retry_after":23}}`)
+		var rateLimit *TooManyRequestsError
+		if err := b.rawRequest(ctx, "getMe", nil, nil); !errors.As(err, &rateLimit) || rateLimit.RetryAfter != 23 {
+			t.Fatalf("expected retry_after 23, got %v", err)
+		}
+
+		b.client = fixedAPIResponse(`{"ok":false,"error_code":429}`)
+		if err := b.rawRequest(ctx, "getMe", nil, nil); !errors.As(err, &rateLimit) || rateLimit.RetryAfter != 0 {
+			t.Fatalf("expected omitted retry_after to yield zero, got %v", err)
+		}
+
+		b.client = fixedAPIResponse(`{"ok":true,"result":{"id":2}}`)
+		if err := b.rawRequest(ctx, "getMe", nil, nil); err != nil {
+			t.Fatal(err)
+		}
+
+		b.client = fixedAPIResponse(`{"ok":true}`)
+		var missing json.RawMessage
+		if err := b.rawRequest(ctx, "getMe", nil, &missing); err == nil {
+			t.Fatal("response with omitted result decoded successfully")
+		}
+
+		if string(first) != `{"id":123456}` {
+			t.Fatalf("retained result changed to %s", first)
+		}
+	}
+}
 
 func (c *clientMock) Do(req *http.Request) (*http.Response, error) {
 	c.requestURI = req.URL.RequestURI()

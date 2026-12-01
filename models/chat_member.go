@@ -6,12 +6,12 @@ import (
 
 // ChatMemberUpdated https://core.telegram.org/bots/api#chatmemberupdated
 type ChatMemberUpdated struct {
-	Chat                    Chat            `json:"chat"`
-	From                    User            `json:"from"`
-	Date                    int             `json:"date"`
 	OldChatMember           ChatMember      `json:"old_chat_member"`
 	NewChatMember           ChatMember      `json:"new_chat_member"`
 	InviteLink              *ChatInviteLink `json:"invite_link,omitempty"`
+	Chat                    Chat            `json:"chat"`
+	From                    User            `json:"from"`
+	Date                    int             `json:"date"`
 	ViaJoinRequest          bool            `json:"via_join_request,omitempty"`
 	ViaChatFolderInviteLink bool            `json:"via_chat_folder_invite_link,omitempty"`
 }
@@ -29,14 +29,13 @@ const (
 
 // ChatMember https://core.telegram.org/bots/api#chatmember
 type ChatMember struct {
-	Type ChatMemberType
-
 	Owner         *ChatMemberOwner
 	Administrator *ChatMemberAdministrator
 	Member        *ChatMemberMember
 	Restricted    *ChatMemberRestricted
 	Left          *ChatMemberLeft
 	Banned        *ChatMemberBanned
+	Type          ChatMemberType
 }
 
 func (c *ChatMember) UnmarshalJSON(data []byte) error {
@@ -104,15 +103,16 @@ func (c *ChatMember) MarshalJSON() ([]byte, error) {
 
 // ChatMemberOwner https://core.telegram.org/bots/api#chatmemberowner
 type ChatMemberOwner struct {
-	Status      ChatMemberType `json:"status"` // The member's status in the chat, always "creator"
 	User        *User          `json:"user"`
-	IsAnonymous bool           `json:"is_anonymous"`
+	Status      ChatMemberType `json:"status"` // The member's status in the chat, always "creator"
 	CustomTitle string         `json:"custom_title,omitempty"`
+	IsAnonymous bool           `json:"is_anonymous"`
 }
 
 // ChatMemberAdministrator https://core.telegram.org/bots/api#chatmemberadministrator
 type ChatMemberAdministrator struct {
 	Status                  ChatMemberType `json:"status"` // The member's status in the chat, always "administrator"
+	CustomTitle             string         `json:"custom_title,omitempty"`
 	User                    User           `json:"user"`
 	CanBeEdited             bool           `json:"can_be_edited"`
 	IsAnonymous             bool           `json:"is_anonymous"`
@@ -133,21 +133,22 @@ type ChatMemberAdministrator struct {
 	CanManageDirectMessages bool           `json:"can_manage_direct_messages,omitempty"`
 	CanManageTags           bool           `json:"can_manage_tags,omitempty"`
 	CanSendWelcomeMessages  bool           `json:"can_send_welcome_messages"`
-	CustomTitle             string         `json:"custom_title,omitempty"`
 }
 
 // ChatMemberMember https://core.telegram.org/bots/api#chatmembermember
 type ChatMemberMember struct {
-	Status    ChatMemberType `json:"status"` // The member's status in the chat, always "member"
 	User      *User          `json:"user"`
-	UntilDate int            `json:"until_date,omitempty"`
+	Status    ChatMemberType `json:"status"` // The member's status in the chat, always "member"
 	Tag       string         `json:"tag,omitempty"`
+	UntilDate int            `json:"until_date,omitempty"`
 }
 
 // ChatMemberRestricted https://core.telegram.org/bots/api#chatmemberrestricted
 type ChatMemberRestricted struct {
-	Status                ChatMemberType `json:"status"` // The member's status in the chat, always "restricted"
 	User                  *User          `json:"user"`
+	Status                ChatMemberType `json:"status"` // The member's status in the chat, always "restricted"
+	Tag                   string         `json:"tag,omitempty"`
+	UntilDate             int            `json:"until_date"`
 	IsMember              bool           `json:"is_member"`
 	CanSendMessages       bool           `json:"can_send_messages"`
 	CanSendAudios         bool           `json:"can_send_audios"`
@@ -165,19 +166,17 @@ type ChatMemberRestricted struct {
 	CanManageTopics       bool           `json:"can_manage_topics,omitempty"`
 	CanEditTag            bool           `json:"can_edit_tag,omitempty"`
 	CanReactToMessages    bool           `json:"can_react_to_messages,omitempty"`
-	UntilDate             int            `json:"until_date"`
-	Tag                   string         `json:"tag,omitempty"`
 }
 
 // ChatMemberLeft https://core.telegram.org/bots/api#chatmemberleft
 type ChatMemberLeft struct {
-	Status ChatMemberType `json:"status"` // The member's status in the chat, always "left"
 	User   *User          `json:"user"`
+	Status ChatMemberType `json:"status"` // The member's status in the chat, always "left"
 }
 
 // ChatMemberBanned https://core.telegram.org/bots/api#chatmemberbanned
 type ChatMemberBanned struct {
-	Status    ChatMemberType `json:"status"` // The member's status in the chat, always "kicked"
 	User      *User          `json:"user"`
+	Status    ChatMemberType `json:"status"` // The member's status in the chat, always "kicked"
 	UntilDate int            `json:"until_date"`
 }

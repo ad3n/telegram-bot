@@ -41,8 +41,6 @@ const (
 // RichBlock is a tagged union; Type holds the discriminator and the matching
 // variant pointer is populated.
 type RichBlock struct {
-	Type RichBlockType
-
 	RichBlockParagraph                *RichBlockParagraph
 	RichBlockSectionHeading           *RichBlockSectionHeading
 	RichBlockPreformatted             *RichBlockPreformatted
@@ -67,6 +65,7 @@ type RichBlock struct {
 	RichBlockVideo                    *RichBlockVideo
 	RichBlockVoiceNote                *RichBlockVoiceNote
 	RichBlockThinking                 *RichBlockThinking
+	Type                              RichBlockType
 }
 
 // MarshalJSON implements json.Marshaler. The value receiver ensures the encoding
@@ -220,14 +219,14 @@ func (rb *RichBlock) UnmarshalJSON(data []byte) error {
 
 // RichBlockParagraph https://core.telegram.org/bots/api#richblockparagraph
 type RichBlockParagraph struct {
-	Type RichBlockType `json:"type"`
 	Text RichText      `json:"text"`
+	Type RichBlockType `json:"type"`
 }
 
 // RichBlockSectionHeading https://core.telegram.org/bots/api#richblocksectionheading
 type RichBlockSectionHeading struct {
-	Type RichBlockType `json:"type"`
 	Text RichText      `json:"text"`
+	Type RichBlockType `json:"type"`
 	Size int           `json:"size"`
 }
 
@@ -240,8 +239,8 @@ type RichBlockPreformatted struct {
 
 // RichBlockFooter https://core.telegram.org/bots/api#richblockfooter
 type RichBlockFooter struct {
-	Type RichBlockType `json:"type"`
 	Text RichText      `json:"text"`
+	Type RichBlockType `json:"type"`
 }
 
 // RichBlockDivider https://core.telegram.org/bots/api#richblockdivider
@@ -269,19 +268,20 @@ type RichBlockList struct {
 
 // RichBlockBlockQuotation https://core.telegram.org/bots/api#richblockblockquotation
 type RichBlockBlockQuotation struct {
+	Credit *RichText     `json:"credit,omitempty"`
 	Type   RichBlockType `json:"type"`
 	Blocks []RichBlock   `json:"blocks"`
-	Credit *RichText     `json:"credit,omitempty"`
 }
 
 // RichBlockExpandableBlockQuotation https://core.telegram.org/bots/api#richblockexpandableblockquotation
 type RichBlockExpandableBlockQuotation struct {
-	Type   RichBlockType `json:"type"`
-	Blocks []RichBlock   `json:"blocks"`
-	Credit *RichText     `json:"credit,omitempty"`
 
 	// Deprecated: Use Blocks. Text is not decoded from JSON.
-	Text RichText `json:"-"`
+	Text   RichText  `json:"-"`
+	Credit *RichText `json:"credit,omitempty"`
+
+	Type   RichBlockType `json:"type"`
+	Blocks []RichBlock   `json:"blocks"`
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -302,33 +302,33 @@ func checkExpandableBlockQuotationText(text RichText, blockCount int) error {
 
 // RichBlockPullQuotation https://core.telegram.org/bots/api#richblockpullquotation
 type RichBlockPullQuotation struct {
-	Type   RichBlockType `json:"type"`
 	Text   RichText      `json:"text"`
 	Credit *RichText     `json:"credit,omitempty"`
+	Type   RichBlockType `json:"type"`
 }
 
 // RichBlockCollage https://core.telegram.org/bots/api#richblockcollage
 type RichBlockCollage struct {
+	Caption *RichBlockCaption `json:"caption,omitempty"`
 	Type    RichBlockType     `json:"type"`
 	Blocks  []RichBlock       `json:"blocks"`
-	Caption *RichBlockCaption `json:"caption,omitempty"`
 }
 
 // RichBlockSlideshow https://core.telegram.org/bots/api#richblockslideshow
 type RichBlockSlideshow struct {
+	Caption *RichBlockCaption `json:"caption,omitempty"`
 	Type    RichBlockType     `json:"type"`
 	Blocks  []RichBlock       `json:"blocks"`
-	Caption *RichBlockCaption `json:"caption,omitempty"`
 }
 
 // RichBlockTable https://core.telegram.org/bots/api#richblocktable
 type RichBlockTable struct {
+	Caption    *RichText              `json:"caption,omitempty"`
 	Type       RichBlockType          `json:"type"`
 	Cells      [][]RichBlockTableCell `json:"cells"`
 	IsBordered bool                   `json:"is_bordered,omitempty"`
 	IsStriped  bool                   `json:"is_striped,omitempty"`
 	IsCompact  bool                   `json:"is_compact,omitempty"`
-	Caption    *RichText              `json:"caption,omitempty"`
 }
 
 // RichBlockDetails https://core.telegram.org/bots/api#richblockdetails
@@ -341,64 +341,64 @@ type RichBlockDetails struct {
 
 // RichBlockMap https://core.telegram.org/bots/api#richblockmap
 type RichBlockMap struct {
+	Caption  *RichBlockCaption `json:"caption,omitempty"`
 	Type     RichBlockType     `json:"type"`
 	Location Location          `json:"location"`
 	Zoom     int               `json:"zoom"`
 	Width    int               `json:"width"`
 	Height   int               `json:"height"`
-	Caption  *RichBlockCaption `json:"caption,omitempty"`
 }
 
 // RichBlockButtons https://core.telegram.org/bots/api#richblockbuttons
 type RichBlockButtons struct {
 	Type    RichBlockType       `json:"type"`
-	Buttons []RichMessageButton `json:"buttons"`
 	Align   string              `json:"align,omitempty"`
+	Buttons []RichMessageButton `json:"buttons"`
 }
 
 // RichBlockAnimation https://core.telegram.org/bots/api#richblockanimation
 type RichBlockAnimation struct {
+	Caption    *RichBlockCaption `json:"caption,omitempty"`
 	Type       RichBlockType     `json:"type"`
 	Animation  Animation         `json:"animation"`
 	HasSpoiler bool              `json:"has_spoiler,omitempty"`
-	Caption    *RichBlockCaption `json:"caption,omitempty"`
 }
 
 // RichBlockAudio https://core.telegram.org/bots/api#richblockaudio
 type RichBlockAudio struct {
-	Type    RichBlockType     `json:"type"`
 	Audio   Audio             `json:"audio"`
 	Caption *RichBlockCaption `json:"caption,omitempty"`
+	Type    RichBlockType     `json:"type"`
 }
 
 // RichBlockDocument https://core.telegram.org/bots/api#richblockdocument
 type RichBlockDocument struct {
+	Caption  *RichBlockCaption `json:"caption,omitempty"`
 	Type     RichBlockType     `json:"type"`
 	Document Document          `json:"document"`
-	Caption  *RichBlockCaption `json:"caption,omitempty"`
 }
 
 // RichBlockPhoto https://core.telegram.org/bots/api#richblockphoto
 type RichBlockPhoto struct {
+	Caption    *RichBlockCaption `json:"caption,omitempty"`
 	Type       RichBlockType     `json:"type"`
 	Photo      []PhotoSize       `json:"photo"`
 	HasSpoiler bool              `json:"has_spoiler,omitempty"`
-	Caption    *RichBlockCaption `json:"caption,omitempty"`
 }
 
 // RichBlockVideo https://core.telegram.org/bots/api#richblockvideo
 type RichBlockVideo struct {
+	Caption    *RichBlockCaption `json:"caption,omitempty"`
 	Type       RichBlockType     `json:"type"`
 	Video      Video             `json:"video"`
 	HasSpoiler bool              `json:"has_spoiler,omitempty"`
-	Caption    *RichBlockCaption `json:"caption,omitempty"`
 }
 
 // RichBlockVoiceNote https://core.telegram.org/bots/api#richblockvoicenote
 type RichBlockVoiceNote struct {
+	Caption   *RichBlockCaption `json:"caption,omitempty"`
 	Type      RichBlockType     `json:"type"`
 	VoiceNote Voice             `json:"voice_note"`
-	Caption   *RichBlockCaption `json:"caption,omitempty"`
 }
 
 // RichBlockThinking https://core.telegram.org/bots/api#richblockthinking
@@ -406,6 +406,6 @@ type RichBlockVoiceNote struct {
 // A block with a "Thinking..." placeholder, corresponding to the custom HTML tag
 // <tg-thinking>.
 type RichBlockThinking struct {
-	Type RichBlockType `json:"type"`
 	Text RichText      `json:"text"`
+	Type RichBlockType `json:"type"`
 }

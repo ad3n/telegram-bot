@@ -16,8 +16,8 @@ type InputStoryContent interface {
 
 // InputStoryContentPhoto https://core.telegram.org/bots/api#inputstorycontentphoto
 type InputStoryContentPhoto struct {
-	Photo           string    `json:"photo"`
 	MediaAttachment io.Reader `json:"-"`
+	Photo           string    `json:"photo"`
 }
 
 func (i InputStoryContentPhoto) GetMedia() string      { return i.Photo }
@@ -37,11 +37,11 @@ func (i InputStoryContentPhoto) MarshalInputMedia() ([]byte, error) {
 
 // InputStoryContentVideo https://core.telegram.org/bots/api#inputstorycontentvideo
 type InputStoryContentVideo struct {
+	MediaAttachment     io.Reader `json:"-"`
 	Video               string    `json:"video"`
 	Duration            float64   `json:"duration,omitempty"`
 	CoverFrameTimestamp float64   `json:"cover_frame_timestamp,omitempty"`
 	IsAnimation         bool      `json:"is_animation,omitempty"`
-	MediaAttachment     io.Reader `json:"-"`
 }
 
 func (i InputStoryContentVideo) GetMedia() string      { return i.Video }
@@ -61,8 +61,8 @@ func (i InputStoryContentVideo) MarshalInputMedia() ([]byte, error) {
 
 // StoryArea https://core.telegram.org/bots/api#storyarea
 type StoryArea struct {
-	Position AreaPosition  `json:"position"`
 	Type     StoryAreaType `json:"type"`
+	Position AreaPosition  `json:"position"`
 }
 
 // AreaPosition https://core.telegram.org/bots/api#areaposition
@@ -98,13 +98,12 @@ var (
 
 // StoryAreaType https://core.telegram.org/bots/api#storyareatype
 type StoryAreaType struct {
-	Type StoryAreaTypeType
-
 	StoryAreaTypeLocation          *StoryAreaTypeLocation
 	StoryAreaTypeSuggestedReaction *StoryAreaTypeSuggestedReaction
 	StoryAreaTypeLink              *StoryAreaTypeLink
 	StoryAreaTypeWeather           *StoryAreaTypeWeather
 	StoryAreaTypeUniqueGift        *StoryAreaTypeUniqueGift
+	Type                           StoryAreaTypeType
 }
 
 func (s *StoryAreaType) UnmarshalJSON(data []byte) error {
@@ -153,16 +152,16 @@ func (s *StoryAreaType) UnmarshalJSON(data []byte) error {
 
 // StoryAreaTypeLocation https://core.telegram.org/bots/api#storyareatypelocation
 type StoryAreaTypeLocation struct {
+	Address   *LocationAddress  `json:"address,omitempty"`
 	Type      StoryAreaTypeType `json:"type"`
 	Latitude  float64           `json:"latitude"`
 	Longitude float64           `json:"longitude"`
-	Address   *LocationAddress  `json:"address,omitempty"`
 }
 
 // StoryAreaTypeSuggestedReaction https://core.telegram.org/bots/api#storyareatypesuggestedreaction
 type StoryAreaTypeSuggestedReaction struct {
-	Type         StoryAreaTypeType `json:"type"`
 	ReactionType ReactionType      `json:"reaction_type"`
+	Type         StoryAreaTypeType `json:"type"`
 	IsDark       bool              `json:"is_dark,omitempty"`
 	IsFlipped    bool              `json:"is_flipped,omitempty"`
 }
@@ -176,8 +175,8 @@ type StoryAreaTypeLink struct {
 // StoryAreaTypeWeather https://core.telegram.org/bots/api#storyareatypeweather
 type StoryAreaTypeWeather struct {
 	Type            StoryAreaTypeType `json:"type"`
-	Temperature     float64           `json:"temperature"`
 	Emoji           string            `json:"emoji"`
+	Temperature     float64           `json:"temperature"`
 	BackgroundColor int               `json:"background_color"`
 }
 

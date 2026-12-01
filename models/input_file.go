@@ -13,8 +13,8 @@ type InputFile interface {
 }
 
 type InputFileUpload struct {
-	Filename string
 	Data     io.Reader
+	Filename string
 }
 
 func (*InputFileUpload) inputFileTag() {}

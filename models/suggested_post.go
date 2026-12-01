@@ -14,8 +14,8 @@ type SuggestedPostPrice struct {
 
 // SuggestedPostInfo https://core.telegram.org/bots/api#suggestedpostinfo
 type SuggestedPostInfo struct {
-	State    string              `json:"state"`
 	Price    *SuggestedPostPrice `json:"price,omitempty"`
+	State    string              `json:"state"`
 	SendDate int                 `json:"send_date,omitempty"`
 }
 
@@ -41,9 +41,9 @@ type SuggestedPostDeclined struct {
 // SuggestedPostPaid https://core.telegram.org/bots/api#suggestedpostpaid
 type SuggestedPostPaid struct {
 	SuggestedPostMessage *Message    `json:"suggested_post_message,omitempty"`
+	StarAmount           *StarAmount `json:"star_amount,omitempty"`
 	Currency             string      `json:"currency"`
 	Amount               int         `json:"amount,omitempty"`
-	StarAmount           *StarAmount `json:"star_amount,omitempty"`
 }
 
 // SuggestedPostRefunded https://core.telegram.org/bots/api#suggestedpostrefunded

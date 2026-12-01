@@ -5,11 +5,11 @@ import "encoding/json"
 // Widget https://core.telegram.org/bots/api#widget
 type Widget struct {
 	ID         string `json:"id,omitempty"`
-	Width      int    `json:"width,omitempty"`
-	Height     int    `json:"height,omitempty"`
 	HTML       string `json:"html"`
 	PublicData string `json:"public_data,omitempty"`
 	ChatData   string `json:"chat_data,omitempty"`
+	Width      int    `json:"width,omitempty"`
+	Height     int    `json:"height,omitempty"`
 }
 
 // WidgetQueryChatType is the chat a widget in an inline message was sent to.
@@ -25,25 +25,25 @@ const (
 
 // WidgetQuery https://core.telegram.org/bots/api#widgetquery
 type WidgetQuery struct {
-	ID              string              `json:"id"`
-	From            User                `json:"from"`
+	Type            WidgetQueryType     `json:"type"`
 	Chat            *Chat               `json:"chat,omitempty"`
-	MessageID       int                 `json:"message_id,omitempty"`
+	ID              string              `json:"id"`
 	InlineMessageID string              `json:"inline_message_id,omitempty"`
 	ChatInstance    string              `json:"chat_instance"`
 	ChatType        WidgetQueryChatType `json:"chat_type,omitempty"`
-	Type            WidgetQueryType     `json:"type"`
 	Data            string              `json:"data"`
 	WidgetID        string              `json:"widget_id,omitempty"`
+	From            User                `json:"from"`
+	MessageID       int                 `json:"message_id,omitempty"`
 }
 
 // SharedWidgetQuery https://core.telegram.org/bots/api#sharedwidgetquery
 type SharedWidgetQuery struct {
-	ID       string          `json:"id"`
-	From     User            `json:"from"`
 	Type     WidgetQueryType `json:"type"`
+	ID       string          `json:"id"`
 	Data     string          `json:"data"`
 	WidgetID string          `json:"widget_id"`
+	From     User            `json:"from"`
 }
 
 // WidgetQueryTypeType https://core.telegram.org/bots/api#widgetquerytype
@@ -57,11 +57,10 @@ const (
 
 // WidgetQueryType https://core.telegram.org/bots/api#widgetquerytype
 type WidgetQueryType struct {
-	Type WidgetQueryTypeType
-
 	WidgetQueryTypeData            *WidgetQueryTypeData
 	WidgetQueryTypeSignData        *WidgetQueryTypeSignData
 	WidgetQueryTypeSentTransaction *WidgetQueryTypeSentTransaction
+	Type                           WidgetQueryTypeType
 }
 
 func (q *WidgetQueryType) UnmarshalJSON(data []byte) error {
@@ -107,8 +106,8 @@ func (q WidgetQueryType) MarshalJSON() ([]byte, error) {
 
 // WidgetQueryTypeData https://core.telegram.org/bots/api#widgetquerytypedata
 type WidgetQueryTypeData struct {
-	Type       WidgetQueryTypeType `json:"type"`
 	WalletCard *TonWalletCard      `json:"wallet_card,omitempty"`
+	Type       WidgetQueryTypeType `json:"type"`
 }
 
 // WidgetQueryTypeSignData https://core.telegram.org/bots/api#widgetquerytypesigndata
@@ -136,13 +135,13 @@ type WidgetQueryWallet struct {
 // InputWidgetMessageContent https://core.telegram.org/bots/api#inputwidgetmessagecontent
 type InputWidgetMessageContent struct {
 	HTML                  string          `json:"html"`
-	Width                 int             `json:"width,omitempty"`
-	Height                int             `json:"height,omitempty"`
 	PublicData            string          `json:"public_data,omitempty"`
 	ChatData              string          `json:"chat_data,omitempty"`
 	Caption               string          `json:"caption,omitempty"`
 	ParseMode             ParseMode       `json:"parse_mode,omitempty"`
 	CaptionEntities       []MessageEntity `json:"caption_entities,omitempty"`
+	Width                 int             `json:"width,omitempty"`
+	Height                int             `json:"height,omitempty"`
 	ShowCaptionAboveMedia bool            `json:"show_caption_above_media,omitempty"`
 	AllowQueries          bool            `json:"allow_queries,omitempty"`
 	IsShared              bool            `json:"is_shared,omitempty"`

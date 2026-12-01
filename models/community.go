@@ -4,8 +4,8 @@ package models
 //
 // Represents a community (a group of chats).
 type Community struct {
-	ID   int64  `json:"id"`
 	Name string `json:"name"`
+	ID   int64  `json:"id"`
 }
 
 // CommunityChatAdded https://core.telegram.org/bots/api#communitychatadded

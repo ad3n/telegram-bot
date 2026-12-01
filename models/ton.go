@@ -4,25 +4,25 @@ package models
 type TonWalletCard struct {
 	Address              string                 `json:"address"`
 	Amount               string                 `json:"amount"`
-	Stickers             []TonWalletCardSticker `json:"stickers"`
 	BackgroundNftAddress string                 `json:"background_nft_address,omitempty"`
+	Stickers             []TonWalletCardSticker `json:"stickers"`
 }
 
 // TonWalletCardSticker https://core.telegram.org/bots/api#tonwalletcardsticker
 type TonWalletCardSticker struct {
-	Position AreaPosition `json:"position"`
 	Nft      TonNft       `json:"nft"`
+	Position AreaPosition `json:"position"`
 }
 
 // TonNft https://core.telegram.org/bots/api#tonnft
 type TonNft struct {
+	Gift              *UniqueGift       `json:"gift,omitempty"`
 	Address           string            `json:"address"`
 	CollectionAddress string            `json:"collection_address,omitempty"`
 	Index             string            `json:"index"`
 	Name              string            `json:"name"`
 	Description       string            `json:"description"`
 	Attributes        []TonNftAttribute `json:"attributes,omitempty"`
-	Gift              *UniqueGift       `json:"gift,omitempty"`
 }
 
 // TonNftAttribute https://core.telegram.org/bots/api#tonnftattribute

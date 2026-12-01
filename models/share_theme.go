@@ -12,10 +12,9 @@ const (
 
 // ChatShareTheme https://core.telegram.org/bots/api#chatsharetheme
 type ChatShareTheme struct {
-	Type ChatShareThemeType
-
 	ChatShareThemeEmoji      *ChatShareThemeEmoji
 	ChatShareThemeUniqueGift *ChatShareThemeUniqueGift
+	Type                     ChatShareThemeType
 }
 
 func (t *ChatShareTheme) UnmarshalJSON(data []byte) error {
@@ -63,8 +62,8 @@ type ChatShareThemeEmoji struct {
 
 // ChatShareThemeUniqueGift https://core.telegram.org/bots/api#chatsharethemeuniquegift
 type ChatShareThemeUniqueGift struct {
-	Type ChatShareThemeType `json:"type"`
 	Gift UniqueGift         `json:"gift"`
+	Type ChatShareThemeType `json:"type"`
 }
 
 // EmojiTypeType https://core.telegram.org/bots/api#emojitype
@@ -77,10 +76,9 @@ const (
 
 // EmojiType https://core.telegram.org/bots/api#emojitype
 type EmojiType struct {
-	Type EmojiTypeType
-
 	EmojiTypeEmoji       *EmojiTypeEmoji
 	EmojiTypeCustomEmoji *EmojiTypeCustomEmoji
+	Type                 EmojiTypeType
 }
 
 func (e *EmojiType) UnmarshalJSON(data []byte) error {
@@ -133,9 +131,9 @@ type EmojiTypeCustomEmoji struct {
 
 // ChatShareThemeBackdrop https://core.telegram.org/bots/api#chatsharethemebackdrop
 type ChatShareThemeBackdrop struct {
-	ID     int                      `json:"id"`
 	Name   string                   `json:"name"`
 	Colors UniqueGiftBackdropColors `json:"colors"`
+	ID     int                      `json:"id"`
 }
 
 // ChatShareThemeBackdrops https://core.telegram.org/bots/api#chatsharethemebackdrops
