@@ -44,7 +44,7 @@ type (
 	}
 )
 
-func (h handler) match(update *models.Update) bool {
+func (h handler) match(update *models.Update, usernames ...string) bool {
 	if h.matchType == matchTypeFunc {
 		return h.matchFunc != nil && h.matchFunc(update)
 	}
@@ -66,9 +66,9 @@ func (h handler) match(update *models.Update) bool {
 	case MatchTypeContains:
 		return h.matchContains(data)
 	case MatchTypeCommand:
-		return h.matchCommand(data, entities)
+		return h.matchCommand(data, entities, usernames)
 	case MatchTypeCommandStartOnly:
-		return h.matchCommandStartOnly(data, entities)
+		return h.matchCommandStartOnly(data, entities, usernames)
 	case matchTypeRegexp:
 		return h.matchRegexp(data)
 	default:
@@ -148,14 +148,40 @@ func extractCommand(data string, entity models.MessageEntity) (string, bool) {
 		return "", false
 	}
 
-	return data[entity.Offset+1 : entity.Offset+entity.Length], true
+	from, ok := utf16Index(data, entity.Offset)
+	if !ok {
+		return "", false
+	}
+
+	to, ok := utf16Index(data[from:], entity.Length)
+	if !ok {
+		return "", false
+	}
+
+	return data[from+1 : from+to], true
 }
 
-func (h handler) matchCommand(data string, entities []models.MessageEntity) bool {
+func utf16Index(s string, n int) (int, bool) {
+	units := 0
+	for i, r := range s {
+		if units >= n {
+			return i, units == n
+		}
+
+		units++
+		if r > 0xFFFF {
+			units++
+		}
+	}
+
+	return len(s), units == n
+}
+
+func (h handler) matchCommand(data string, entities []models.MessageEntity, usernames []string) bool {
 	for _, e := range entities {
 		if e.Type == models.MessageEntityTypeBotCommand {
 			command, ok := extractCommand(data, e)
-			if ok && command == h.pattern {
+			if ok && h.isCommand(command, usernames) {
 				return true
 			}
 		}
@@ -164,13 +190,32 @@ func (h handler) matchCommand(data string, entities []models.MessageEntity) bool
 	return false
 }
 
-func (h handler) matchCommandStartOnly(data string, entities []models.MessageEntity) bool {
+func (h handler) matchCommandStartOnly(data string, entities []models.MessageEntity, usernames []string) bool {
 	for _, e := range entities {
 		if e.Type == models.MessageEntityTypeBotCommand && e.Offset == 0 {
 			command, ok := extractCommand(data, e)
-			if ok && command == h.pattern {
+			if ok && h.isCommand(command, usernames) {
 				return true
 			}
+		}
+	}
+
+	return false
+}
+
+func (h handler) isCommand(command string, usernames []string) bool {
+	if command == h.pattern {
+		return true
+	}
+
+	name, target, addressed := strings.Cut(command, "@")
+	if !addressed || target == "" || h.pattern == "" || name != h.pattern {
+		return false
+	}
+
+	for _, username := range usernames {
+		if strings.EqualFold(target, username) {
+			return true
 		}
 	}
 

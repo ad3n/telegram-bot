@@ -11,6 +11,11 @@ import (
 	"github.com/ad3n/telegram-bot/models"
 )
 
+type callbackFlightKey struct {
+	chatID    int64
+	messageID int
+}
+
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer cancel()
@@ -26,7 +31,7 @@ func main() {
 		panic(err)
 	}
 
-	b.RegisterHandler(bot.HandlerTypeCallbackQueryData, "", bot.MatchTypeExact, func(ctx context.Context, b *bot.Bot, update *models.Update) {
+	b.RegisterHandler(bot.HandlerTypeCallbackQueryData, "", bot.MatchTypePrefix, func(ctx context.Context, b *bot.Bot, update *models.Update) {
 		log.Printf("callback query data: %s", update.CallbackQuery.Data)
 	}, singleFlight)
 
@@ -56,16 +61,28 @@ func showMessageWithUserName(next bot.HandlerFunc) bot.HandlerFunc {
 func singleFlight(next bot.HandlerFunc) bot.HandlerFunc {
 	sf := sync.Map{}
 	return func(ctx context.Context, b *bot.Bot, update *models.Update) {
-		if update.CallbackQuery != nil {
-			key := update.CallbackQuery.Message.Message.ID
-			if _, loaded := sf.LoadOrStore(key, struct{}{}); loaded {
-				return
-			}
-
-			defer sf.Delete(key)
-
-			next(ctx, b, update)
+		if update.CallbackQuery == nil {
+			return
 		}
+
+		q := update.CallbackQuery
+		var key any
+		switch {
+		case q.InlineMessageID != "":
+			key = q.InlineMessageID
+		case q.Message.Message != nil:
+			key = callbackFlightKey{chatID: q.Message.Message.Chat.ID, messageID: q.Message.Message.ID}
+		default:
+			next(ctx, b, update)
+			return
+		}
+
+		if _, loaded := sf.LoadOrStore(key, struct{}{}); loaded {
+			return
+		}
+		defer sf.Delete(key)
+
+		next(ctx, b, update)
 	}
 }
 

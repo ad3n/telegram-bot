@@ -38,6 +38,9 @@ type (
 	Bot struct {
 		lastUpdateID int64
 
+		usernameMx sync.RWMutex
+		usernames  []string
+
 		url                string
 		token              string
 		pollTimeout        time.Duration
@@ -121,7 +124,31 @@ func (b *Bot) ID() int64 {
 }
 
 func (b *Bot) SetToken(token string) {
+	b.usernameMx.Lock()
+	defer b.usernameMx.Unlock()
+
+	previousID := b.ID()
 	b.token = token
+
+	if b.ID() != previousID {
+		b.usernames = nil
+	}
+}
+
+func (b *Bot) setUsernames(me *models.BotFullInfo) {
+	b.usernameMx.Lock()
+	defer b.usernameMx.Unlock()
+
+	if me.ID == b.ID() {
+		b.usernames = append([]string{me.Username}, me.ActiveUsernames...)
+	}
+}
+
+func (b *Bot) botUsernames() []string {
+	b.usernameMx.RLock()
+	defer b.usernameMx.RUnlock()
+
+	return b.usernames
 }
 
 func (b *Bot) Token() string {

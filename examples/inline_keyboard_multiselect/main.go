@@ -42,6 +42,11 @@ func callbackHandler(ctx context.Context, b *bot.Bot, update *models.Update) {
 		log.Printf("AnswerCallbackQuery: %v", err)
 	}
 
+	msg := update.CallbackQuery.Message.Message
+	if msg == nil {
+		return
+	}
+
 	switch update.CallbackQuery.Data {
 	case "btn_opt1":
 		currentOptions[0] = !currentOptions[0]
@@ -51,14 +56,14 @@ func callbackHandler(ctx context.Context, b *bot.Bot, update *models.Update) {
 		currentOptions[2] = !currentOptions[2]
 	case "btn_select":
 		if _, err := b.DeleteMessage(ctx, &bot.DeleteMessageParams{
-			ChatID:    update.CallbackQuery.Message.Message.Chat.ID,
-			MessageID: update.CallbackQuery.Message.Message.ID,
+			ChatID:    msg.Chat.ID,
+			MessageID: msg.ID,
 		}); err != nil {
 			log.Printf("DeleteMessage: %v", err)
 		}
 
 		if _, err := b.SendMessage(ctx, &bot.SendMessageParams{
-			ChatID: update.CallbackQuery.Message.Message.Chat.ID,
+			ChatID: msg.Chat.ID,
 			Text:   fmt.Sprintf("Selected options: %v", currentOptions),
 		}); err != nil {
 			log.Printf("SendMessage: %v", err)
@@ -68,8 +73,8 @@ func callbackHandler(ctx context.Context, b *bot.Bot, update *models.Update) {
 	}
 
 	if _, err := b.EditMessageReplyMarkup(ctx, &bot.EditMessageReplyMarkupParams{
-		ChatID:      update.CallbackQuery.Message.Message.Chat.ID,
-		MessageID:   update.CallbackQuery.Message.Message.ID,
+		ChatID:      msg.Chat.ID,
+		MessageID:   msg.ID,
 		ReplyMarkup: buildKeyboard(),
 	}); err != nil {
 		log.Printf("EditMessageReplyMarkup: %v", err)

@@ -37,8 +37,13 @@ func callbackHandler(ctx context.Context, b *bot.Bot, update *models.Update) {
 		log.Printf("AnswerCallbackQuery: %v", err)
 	}
 
+	msg := update.CallbackQuery.Message.Message
+	if msg == nil {
+		return
+	}
+
 	if _, err := b.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID: update.CallbackQuery.Message.Message.Chat.ID,
+		ChatID: msg.Chat.ID,
 		Text:   "You selected the button: " + update.CallbackQuery.Data,
 	}); err != nil {
 		log.Printf("SendMessage: %v", err)
