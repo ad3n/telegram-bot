@@ -50,14 +50,16 @@ func EscapeMarkdownUnescaped(s string) string {
 func escapeMarkdown(s string, preserveEscapes bool) string {
 	prefix := markdownPlainPrefix(s)
 	tail := s[prefix:]
-	size := prefix
+	size := len(s)
 	escaped := false
 	changed := false
 	for i, r := range tail {
-		size += utf8.RuneLen(r)
-		if r == utf8.RuneError && tail[i] >= utf8.RuneSelf {
+		if r == utf8.RuneError {
 			_, width := utf8.DecodeRuneInString(tail[i:])
-			changed = changed || width == 1
+			if width == 1 {
+				size += utf8.RuneLen(utf8.RuneError) - 1
+				changed = true
+			}
 		}
 
 		if preserveEscapes && r == '\\' {
