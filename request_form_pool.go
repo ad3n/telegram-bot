@@ -9,6 +9,7 @@ import (
 const (
 	maxPooledFormParts           = 128
 	maxPooledMediaBufferCapacity = 64 << 10
+	fileCopyBufferSize           = 32 << 10
 )
 
 var (
@@ -18,7 +19,8 @@ var (
 			fieldNames: map[string]struct{}{},
 		}
 	}}
-	mediaBufferPool = sync.Pool{New: func() any { return new(bytes.Buffer) }}
+	mediaBufferPool    = sync.Pool{New: func() any { return new(bytes.Buffer) }}
+	fileCopyBufferPool = sync.Pool{New: func() any { return new([fileCopyBufferSize]byte) }}
 )
 
 func acquireRequestForm(w formWriter) *requestForm {

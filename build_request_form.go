@@ -83,8 +83,24 @@ func (f *requestForm) addFilePart(partName, filename string, data io.Reader) err
 	}
 
 	f.fileParts[partName] = data
-	_, errCopy := io.Copy(w, data)
-	return errCopy
+	if source, ok := data.(io.WriterTo); ok {
+		_, err := source.WriteTo(w)
+		return err
+	}
+
+	if destination, ok := w.(io.ReaderFrom); ok {
+		_, err := destination.ReadFrom(data)
+		return err
+	}
+
+	scratch := fileCopyBufferPool.Get().(*[fileCopyBufferSize]byte)
+	defer func() {
+		clear(scratch[:])
+		fileCopyBufferPool.Put(scratch)
+	}()
+
+	_, err := io.CopyBuffer(w, data, scratch[:])
+	return err
 }
 
 func (f *requestForm) createFieldPart(fieldName string) (io.Writer, error) {

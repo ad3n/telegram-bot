@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -150,9 +151,17 @@ func (b *Bot) setUsernames(me *models.BotFullInfo) {
 	b.usernameMx.Lock()
 	defer b.usernameMx.Unlock()
 
-	if me.ID == b.ID() {
-		b.usernames = append([]string{me.Username}, me.ActiveUsernames...)
+	if me.ID != b.ID() {
+		return
 	}
+
+	if len(b.usernames) > 0 && b.usernames[0] == me.Username && slices.Equal(b.usernames[1:], me.ActiveUsernames) {
+		return
+	}
+
+	b.usernames = make([]string, 1+len(me.ActiveUsernames))
+	b.usernames[0] = me.Username
+	copy(b.usernames[1:], me.ActiveUsernames)
 }
 
 func (b *Bot) botUsernames() []string {

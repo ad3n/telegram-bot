@@ -16,9 +16,19 @@ import (
 	"github.com/ad3n/telegram-bot/models"
 )
 
-type retainedRequest struct {
-	req  *http.Request
-	body []byte
+type (
+	retainedRequest struct {
+		req  *http.Request
+		body []byte
+	}
+
+	writeOnlyAttachment struct {
+		writer io.Writer
+	}
+)
+
+func (w writeOnlyAttachment) Write(p []byte) (int, error) {
+	return w.writer.Write(p)
 }
 
 func newRequestForm(w formWriter) *requestForm {
@@ -240,5 +250,31 @@ func TestRequestReplaySurvivesPoolReuse(t *testing.T) {
 				t.Fatal("replay corrupted by pool reuse")
 			}
 		}
+	}
+}
+
+func TestFormAttachmentCopyNoAllocation(t *testing.T) {
+	content := strings.Repeat("attachment", fileCopyBufferSize/5)
+	var source readOnlyAttachment
+	var destination strings.Builder
+	form := newRequestForm(scalarFormWriter{writer: writeOnlyAttachment{writer: &destination}})
+	source.reader.Reset(content)
+	if err := form.addFilePart("file", "file.txt", &source); err != nil {
+		t.Fatal(err)
+	}
+
+	if destination.String() != content {
+		t.Fatal("attachment content changed")
+	}
+
+	form = newRequestForm(scalarFormWriter{writer: writeOnlyAttachment{writer: io.Discard}})
+	if allocs := testing.AllocsPerRun(100, func() {
+		source.reader.Reset(content)
+		clear(form.fileParts)
+		if err := form.addFilePart("file", "file.txt", &source); err != nil {
+			panic(err)
+		}
+	}); allocs != 0 {
+		t.Fatalf("attachment copy: %v allocations", allocs)
 	}
 }

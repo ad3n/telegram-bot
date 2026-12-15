@@ -20,7 +20,13 @@ type (
 	}
 
 	fixedAPIResponse string
+
+	responseReadFunc func([]byte) (int, error)
 )
+
+func (f responseReadFunc) Read(p []byte) (int, error) {
+	return f(p)
+}
 
 func (body fixedAPIResponse) Do(*http.Request) (*http.Response, error) {
 	return &http.Response{
@@ -69,6 +75,73 @@ func TestRawRequestResponseIsolation(t *testing.T) {
 		if string(first) != `{"id":123456}` {
 			t.Fatalf("retained result changed to %s", first)
 		}
+	}
+}
+
+func TestRawRequestDebugKeepsResponsePayload(t *testing.T) {
+	var payloads [][]byte
+	b := &Bot{
+		token:   "123456:token",
+		isDebug: true,
+		debugHandler: func(format string, args ...any) {
+			if strings.HasPrefix(format, "response") {
+				payloads = append(payloads, args[1].([]byte))
+			}
+		},
+	}
+	for _, response := range []string{
+		`{"ok":true,"result":{"id":1}}`,
+		`{"ok":true,"result":{"id":2}}`,
+		`{"ok":true,"result":[]}`,
+	} {
+		b.client = fixedAPIResponse(response)
+		if err := b.rawRequest(context.Background(), "getUpdates", nil, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if len(payloads) != 2 || string(payloads[0]) != `{"ok":true,"result":{"id":1}}` ||
+		string(payloads[1]) != `{"ok":true,"result":{"id":2}}` {
+		t.Fatalf("retained debug payloads = %q", payloads)
+	}
+}
+
+func TestAPIResponseScratchReadBody(t *testing.T) {
+	var scratch apiResponseScratch
+	for _, size := range []int{0, 1, apiResponseReadBufferSize - 1, apiResponseReadBufferSize, 3 * apiResponseReadBufferSize} {
+		want := strings.Repeat("x", size)
+		for _, contentLength := range []int64{-1, int64(size)} {
+			got, err := scratch.readBody(strings.NewReader(want), contentLength, false)
+			if err != nil || string(got) != want {
+				t.Fatalf("size %d, content length %d: got %d bytes, error %v", size, contentLength, len(got), err)
+			}
+		}
+	}
+
+	failure := errors.New("response read failed after filling buffer")
+	reader := responseReadFunc(func(p []byte) (int, error) {
+		for i := range p {
+			p[i] = 'x'
+		}
+
+		return len(p), failure
+	})
+	if _, err := scratch.readBody(reader, -1, false); !errors.Is(err, failure) {
+		t.Fatalf("got %v, want %v", err, failure)
+	}
+}
+
+func TestSmallAPIResponseReadNoAllocation(t *testing.T) {
+	const response = `{"ok":true,"result":42}`
+	var scratch apiResponseScratch
+	var reader strings.Reader
+	if allocs := testing.AllocsPerRun(100, func() {
+		reader.Reset(response)
+		if _, err := scratch.readBody(&reader, -1, false); err != nil {
+			panic(err)
+		}
+	}); allocs != 0 {
+		t.Fatalf("response read: %v allocations", allocs)
 	}
 }
 

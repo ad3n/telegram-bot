@@ -15,11 +15,21 @@ import (
 	"sync"
 )
 
-const maxPooledAPIResultCapacity = 64 << 10
+const (
+	maxPooledAPIResultCapacity = 64 << 10
+	apiResponseReadBufferSize  = 1 << 10
+)
 
-var apiResponsePool = sync.Pool{New: func() any { return new(apiResponse) }}
+var apiResponsePool = sync.Pool{New: func() any { return new(apiResponseScratch) }}
 
 type (
+	apiResponseScratch struct {
+		bodyTail   io.Reader
+		response   apiResponse
+		bodyOffset int
+		body       [apiResponseReadBufferSize]byte
+	}
+
 	apiResponse struct {
 		Description string          `json:"description,omitempty"`
 		Result      json.RawMessage `json:"result,omitempty"`
@@ -53,12 +63,12 @@ func (b *Bot) rawRequest(ctx context.Context, method string, params any, dest an
 		}
 	}
 
-	u := b.url + "/bot" + b.token + "/"
+	testPath := ""
 	if b.testEnvironment {
-		u += "test/"
+		testPath = "test/"
 	}
 
-	u += method
+	u := b.url + "/bot" + b.token + "/" + testPath + method
 
 	if b.isDebug && strings.ToLower(method) != "getupdates" {
 		requestDebugData, _ := json.Marshal(params)
@@ -89,12 +99,8 @@ func (b *Bot) rawRequest(ctx context.Context, method string, params any, dest an
 		}
 	}()
 
-	body, errReadBody := io.ReadAll(resp.Body)
-	if errReadBody != nil {
-		return fmt.Errorf("error read response body for method %s, %w", method, errReadBody)
-	}
-
-	r := apiResponsePool.Get().(*apiResponse)
+	scratch := apiResponsePool.Get().(*apiResponseScratch)
+	r := &scratch.response
 	defer func() {
 		result := r.Result
 		*r = apiResponse{}
@@ -103,8 +109,15 @@ func (b *Bot) rawRequest(ctx context.Context, method string, params any, dest an
 			r.Result = result[:0]
 		}
 
-		apiResponsePool.Put(r)
+		clear(scratch.body[:])
+		apiResponsePool.Put(scratch)
 	}()
+
+	debug := b.isDebug
+	body, errReadBody := scratch.readBody(resp.Body, resp.ContentLength, debug)
+	if errReadBody != nil {
+		return fmt.Errorf("error read response body for method %s, %w", method, errReadBody)
+	}
 
 	errDecode := json.Unmarshal(body, r)
 	if errDecode != nil {
@@ -143,10 +156,8 @@ func (b *Bot) rawRequest(ctx context.Context, method string, params any, dest an
 		}
 	}
 
-	if !bytes.Equal(r.Result, []byte("[]")) {
-		if b.isDebug {
-			b.debugHandler("response from '%s' with payload '%s'", strings.Replace(u, b.token, "***", 1), body)
-		}
+	if debug && !bytes.Equal(r.Result, []byte("[]")) {
+		b.debugHandler("response from '%s' with payload '%s'", strings.Replace(u, b.token, "***", 1), body)
 	}
 
 	if dest != nil {
@@ -157,4 +168,41 @@ func (b *Bot) rawRequest(ctx context.Context, method string, params any, dest an
 	}
 
 	return nil
+}
+
+func (s *apiResponseScratch) readBody(body io.Reader, contentLength int64, retain bool) ([]byte, error) {
+	if retain || contentLength > int64(len(s.body)) {
+		return io.ReadAll(body)
+	}
+
+	read := 0
+	for read < len(s.body) {
+		n, err := body.Read(s.body[read:])
+		read += n
+		if err == nil {
+			continue
+		}
+
+		if err == io.EOF {
+			return s.body[:read], nil
+		}
+
+		return nil, err
+	}
+
+	s.bodyTail = body
+	s.bodyOffset = 0
+	defer func() { s.bodyTail = nil }()
+
+	return io.ReadAll(s)
+}
+
+func (s *apiResponseScratch) Read(p []byte) (int, error) {
+	if s.bodyOffset < len(s.body) {
+		n := copy(p, s.body[s.bodyOffset:])
+		s.bodyOffset += n
+		return n, nil
+	}
+
+	return s.bodyTail.Read(p)
 }

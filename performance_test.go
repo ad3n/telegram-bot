@@ -4,8 +4,11 @@ import (
 	"context"
 	"io"
 	"mime/multipart"
+	"net/http"
 	"regexp"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/ad3n/telegram-bot/models"
 )
@@ -15,6 +18,14 @@ var (
 
 	benchmarkMatch bool
 )
+
+type readOnlyAttachment struct {
+	reader strings.Reader
+}
+
+func (r *readOnlyAttachment) Read(p []byte) (int, error) {
+	return r.reader.Read(p)
+}
 
 func BenchmarkHandlerRegexp(b *testing.B) {
 	h := handler{handlerType: HandlerTypeMessageText, matchType: matchTypeRegexp, re: regexp.MustCompile(`^/start`)}
@@ -127,5 +138,113 @@ func BenchmarkValidateWebAppInitData(b *testing.B) {
 		if _, err := ValidateWebAppInitData(query, testWebAppToken); err != nil {
 			b.Fatal(err)
 		}
+	}
+}
+
+func BenchmarkRequestFormUpload(b *testing.B) {
+	data := strings.Repeat("x", 8<<10)
+	var source readOnlyAttachment
+	params := &SendPhotoParams{
+		ChatID: int64(123),
+		Photo:  &models.InputFileUpload{Filename: "photo.jpg", Data: &source},
+	}
+	b.ReportAllocs()
+	for b.Loop() {
+		source.reader.Reset(data)
+		form := multipart.NewWriter(io.Discard)
+		if _, err := buildRequestForm(form, params); err != nil {
+			b.Fatal(err)
+		}
+
+		if err := form.Close(); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func BenchmarkRawRequestSendMessage(b *testing.B) {
+	bot := &Bot{
+		token:  "123456:token",
+		client: fixedAPIResponse(`{"ok":true,"result":{"message_id":1}}`),
+	}
+	ctx := context.Background()
+	params := &SendMessageParams{ChatID: int64(123), Text: "hello world"}
+	b.ReportAllocs()
+	for b.Loop() {
+		if _, err := bot.SendMessage(ctx, params); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func TestBotUnchangedUsernamesNoAllocation(t *testing.T) {
+	bot := &Bot{token: "123456:token"}
+	me := &models.BotFullInfo{ID: 123456, Username: "bot", ActiveUsernames: []string{"alias"}}
+	bot.setUsernames(me)
+	snapshot := bot.botUsernames()
+
+	if allocs := testing.AllocsPerRun(100, func() { bot.setUsernames(me) }); allocs != 0 {
+		t.Fatalf("unchanged usernames: %v allocations", allocs)
+	}
+
+	me.ActiveUsernames[0] = "new_alias"
+	bot.setUsernames(me)
+	me.ActiveUsernames[0] = "changed_by_caller"
+
+	if got := bot.botUsernames(); len(got) != 2 || got[0] != "bot" || got[1] != "new_alias" {
+		t.Fatalf("current usernames = %q", got)
+	}
+
+	if len(snapshot) != 2 || snapshot[1] != "alias" {
+		t.Fatalf("prior username snapshot changed to %q", snapshot)
+	}
+}
+
+func BenchmarkRawRequestLargeResponse(b *testing.B) {
+	body := `{"ok":true,"result":"` + strings.Repeat("x", 256<<10) + `"}`
+	for _, size := range []struct {
+		name          string
+		contentLength int64
+	}{
+		{"known-length", int64(len(body))},
+		{"unknown-length", -1},
+	} {
+		b.Run(size.name, func(b *testing.B) {
+			client := getUpdatesClientFunc(func(req *http.Request) (*http.Response, error) {
+				resp, err := fixedAPIResponse(body).Do(req)
+				resp.ContentLength = size.contentLength
+				return resp, err
+			})
+			bot := &Bot{token: "123456:token", client: client}
+			ctx := context.Background()
+			b.ReportAllocs()
+			for b.Loop() {
+				var result string
+				if err := bot.rawRequest(ctx, "getLargeResult", nil, &result); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+func BenchmarkPollingEmptyBatch(b *testing.B) {
+	var cancel context.CancelFunc
+	poll := 0
+	client := getUpdatesClientFunc(func(*http.Request) (*http.Response, error) {
+		poll++
+		if poll%100 == 0 {
+			cancel()
+		}
+
+		return fixedAPIResponse(`{"ok":true,"result":[]}`).Do(nil)
+	})
+	bot := &Bot{token: "123456:token", client: client, pollTimeout: time.Minute}
+	b.ReportAllocs()
+	for b.Loop() {
+		var ctx context.Context
+		ctx, cancel = context.WithCancel(context.Background())
+		bot.getUpdates(ctx, nil)
+		cancel()
 	}
 }

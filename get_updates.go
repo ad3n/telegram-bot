@@ -46,6 +46,8 @@ type (
 
 func (b *Bot) getUpdates(ctx context.Context, queue chan<- queuedUpdate) {
 	var timeoutAfterError time.Duration
+	var params getUpdatesParams
+	var updates []json.RawMessage
 
 	for {
 		select {
@@ -66,15 +68,14 @@ func (b *Bot) getUpdates(ctx context.Context, queue chan<- queuedUpdate) {
 			}
 		}
 
-		params := &getUpdatesParams{
+		params = getUpdatesParams{
 			Timeout:        int((b.pollTimeout - time.Second).Seconds()),
 			Offset:         atomic.LoadInt64(&b.lastUpdateID) + 1,
 			AllowedUpdates: b.allowedUpdates,
 		}
 
-		var updates []json.RawMessage
-
-		errRequest := b.rawRequest(ctx, "getUpdates", params, &updates)
+		updates = nil
+		errRequest := b.rawRequest(ctx, "getUpdates", &params, &updates)
 		if errRequest != nil {
 			if errors.Is(errRequest, context.Canceled) {
 				return

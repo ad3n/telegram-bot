@@ -48,13 +48,15 @@ func EscapeMarkdownUnescaped(s string) string {
 }
 
 func escapeMarkdown(s string, preserveEscapes bool) string {
-	size := 0
+	prefix := markdownPlainPrefix(s)
+	tail := s[prefix:]
+	size := prefix
 	escaped := false
 	changed := false
-	for i, r := range s {
+	for i, r := range tail {
 		size += utf8.RuneLen(r)
-		if r == utf8.RuneError && s[i] >= utf8.RuneSelf {
-			_, width := utf8.DecodeRuneInString(s[i:])
+		if r == utf8.RuneError && tail[i] >= utf8.RuneSelf {
+			_, width := utf8.DecodeRuneInString(tail[i:])
 			changed = changed || width == 1
 		}
 
@@ -77,24 +79,28 @@ func escapeMarkdown(s string, preserveEscapes bool) string {
 
 	var result strings.Builder
 	result.Grow(size)
+	if prefix != 0 {
+		result.WriteString(s[:prefix])
+	}
+
 	escaped = false
 	start := 0
-	for i, r := range s {
+	for i, r := range tail {
 		if preserveEscapes && r == '\\' {
 			escaped = !escaped
 			continue
 		}
 
 		if !escaped && markdownNeedsEscape(r) {
-			result.WriteString(s[start:i])
+			result.WriteString(tail[start:i])
 			result.WriteByte('\\')
 			start = i
 		}
 
 		if r == utf8.RuneError {
-			_, width := utf8.DecodeRuneInString(s[i:])
+			_, width := utf8.DecodeRuneInString(tail[i:])
 			if width == 1 {
-				result.WriteString(s[start:i])
+				result.WriteString(tail[start:i])
 				result.WriteRune(utf8.RuneError)
 				start = i + 1
 			}
@@ -103,7 +109,7 @@ func escapeMarkdown(s string, preserveEscapes bool) string {
 		escaped = false
 	}
 
-	result.WriteString(s[start:])
+	result.WriteString(tail[start:])
 
 	return result.String()
 }
