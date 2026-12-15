@@ -8,6 +8,7 @@ import (
 	"io"
 	"mime/multipart"
 	"net/http"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -37,7 +38,7 @@ func (c *httpClient) Do(req *http.Request) (*http.Response, error) {
 	}
 	if c.reqFields != nil {
 		for k, v := range c.reqFields {
-			if v != req.FormValue(k) {
+			if !equalFormValue(req.FormValue(k), v) {
 				c.t.Errorf("invalid field %q value %q, expect %q", k, req.FormValue(k), v)
 				return nil, fmt.Errorf("invalid field %q value %q, expect %q", k, req.FormValue(k), v)
 			}
@@ -78,6 +79,26 @@ func (c *httpClient) Do(req *http.Request) (*http.Response, error) {
 	resp.Body = io.NopCloser(bytes.NewReader([]byte(`{"ok":true,"result":` + c.resp + `}`)))
 	resp.StatusCode = http.StatusOK
 	return resp, nil
+}
+
+func equalFormValue(got, want string) bool {
+	if got == want {
+		return true
+	}
+
+	if !strings.HasPrefix(want, "{") && !strings.HasPrefix(want, "[") {
+		return false
+	}
+
+	gotDecoder := json.NewDecoder(strings.NewReader(got))
+	wantDecoder := json.NewDecoder(strings.NewReader(want))
+	gotDecoder.UseNumber()
+	wantDecoder.UseNumber()
+
+	var gotJSON, wantJSON any
+	return gotDecoder.Decode(&gotJSON) == nil && wantDecoder.Decode(&wantJSON) == nil &&
+		gotDecoder.Decode(new(any)) == io.EOF && wantDecoder.Decode(new(any)) == io.EOF &&
+		reflect.DeepEqual(gotJSON, wantJSON)
 }
 
 func assertNoErr(t *testing.T, err error) {

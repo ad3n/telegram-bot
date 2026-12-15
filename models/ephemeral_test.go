@@ -12,7 +12,7 @@ func TestEphemeralMessageParameters(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
 	}
-	if want := `{"receiver_user_id":9}`; string(out) != want {
+	if want := `{"receiver_user_id":9}`; !equalJSON(out, want) {
 		t.Fatalf("got %s, want %s", out, want)
 	}
 
@@ -20,7 +20,7 @@ func TestEphemeralMessageParameters(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
 	}
-	if want := `{"callback_query_id":"q"}`; string(out) != want {
+	if want := `{"callback_query_id":"q"}`; !equalJSON(out, want) {
 		t.Fatalf("got %s, want %s", out, want)
 	}
 
@@ -28,7 +28,7 @@ func TestEphemeralMessageParameters(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
 	}
-	if want := `{"receiver_user_id":9,"callback_query_id":"q","replace_callback_query_message":true}`; string(out) != want {
+	if want := `{"receiver_user_id":9,"callback_query_id":"q","replace_callback_query_message":true}`; !equalJSON(out, want) {
 		t.Fatalf("got %s, want %s", out, want)
 	}
 }

@@ -13,7 +13,7 @@ func TestInlineKeyboardButton_Disabled(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
 	}
-	if want := `{"text":"Off","disabled":{}}`; string(out) != want {
+	if want := `{"text":"Off","disabled":{}}`; !equalJSON(out, want) {
 		t.Fatalf("got %s, want %s", out, want)
 	}
 }

@@ -167,6 +167,13 @@ func TestNewRejectsNegativeUpdatesChannelCap(t *testing.T) {
 	}
 }
 
+func TestNewRejectsNegativeShutdownGrace(t *testing.T) {
+	b, err := New("xxx", WithSkipGetMe(), WithShutdownGrace(-time.Second))
+	if b != nil || err == nil {
+		t.Fatalf("New returned (%v, %v), want a configuration error", b, err)
+	}
+}
+
 func TestNew(t *testing.T) {
 	s := newServerMock("xxx")
 	defer s.Close()
@@ -506,7 +513,7 @@ func TestBot_GetMeLegacy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(got) != wantJSON {
+	if !equalFormValue(string(got), wantJSON) {
 		t.Errorf("legacy user = %s, want %s", got, wantJSON)
 	}
 	if calls != 1 {

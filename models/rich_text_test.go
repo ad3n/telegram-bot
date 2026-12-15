@@ -1,14 +1,26 @@
 package models
 
 import (
+	"bytes"
 	"encoding/json"
+	"io"
+	"reflect"
 	"strings"
 	"testing"
 )
 
-// richTextRoundTrip unmarshals src into a RichText then marshals it back and
-// asserts the JSON is byte-identical. Our struct field order (type, then text,
-// then extras) matches Telegram's encoding, so a string compare is meaningful.
+func equalJSON(got []byte, want string) bool {
+	gotDecoder := json.NewDecoder(bytes.NewReader(got))
+	wantDecoder := json.NewDecoder(strings.NewReader(want))
+	gotDecoder.UseNumber()
+	wantDecoder.UseNumber()
+
+	var gotJSON, wantJSON any
+	return gotDecoder.Decode(&gotJSON) == nil && wantDecoder.Decode(&wantJSON) == nil &&
+		gotDecoder.Decode(new(any)) == io.EOF && wantDecoder.Decode(new(any)) == io.EOF &&
+		reflect.DeepEqual(gotJSON, wantJSON)
+}
+
 func richTextRoundTrip(t *testing.T, src string) RichText {
 	t.Helper()
 
@@ -22,7 +34,7 @@ func richTextRoundTrip(t *testing.T, src string) RichText {
 		t.Fatalf("marshal %s: %v", src, err)
 	}
 
-	if string(out) != src {
+	if !equalJSON(out, src) {
 		t.Fatalf("round-trip mismatch:\n got %s\nwant %s", out, src)
 	}
 

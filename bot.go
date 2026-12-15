@@ -43,7 +43,8 @@ type (
 		errorsHandler ErrorsHandler
 		debugHandler  DebugHandler
 
-		updatesRun *updatesRun
+		updatesRun  *updatesRun
+		pollingDone chan struct{}
 
 		url                string
 		token              string
@@ -59,6 +60,7 @@ type (
 		lastUpdateID int64
 
 		pollTimeout      time.Duration
+		shutdownGrace    time.Duration
 		workers          int
 		checkInitTimeout time.Duration
 
@@ -103,6 +105,10 @@ func New(token string, options ...Option) (*Bot, error) {
 
 	if b.updatesChanCap < 0 {
 		return nil, fmt.Errorf("updates channel capacity must be non-negative")
+	}
+
+	if b.shutdownGrace < 0 {
+		return nil, fmt.Errorf("shutdown grace must be non-negative")
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), b.checkInitTimeout)

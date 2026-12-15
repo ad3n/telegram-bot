@@ -3,6 +3,7 @@ package bot
 import (
 	"context"
 	"sync"
+	"time"
 
 	"github.com/ad3n/telegram-bot/models"
 )
@@ -16,10 +17,11 @@ type (
 	}
 
 	updatesRun struct {
-		ctx     context.Context
-		queue   chan queuedUpdate
-		done    chan struct{}
-		webhook bool
+		ctx        context.Context
+		handlerCtx context.Context
+		queue      chan queuedUpdate
+		done       chan struct{}
+		webhook    bool
 	}
 )
 
@@ -36,7 +38,20 @@ func (b *Bot) start(ctx context.Context, webhook bool) {
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	run := &updatesRun{ctx: runCtx, webhook: webhook, done: make(chan struct{})}
+	handlerCtx := runCtx
+	var cancelHandlers context.CancelFunc
+	if b.shutdownGrace > 0 {
+		handlerCtx, cancelHandlers = context.WithCancel(context.WithoutCancel(ctx))
+		defer cancelHandlers()
+	}
+
+	run := &updatesRun{
+		ctx:        runCtx,
+		handlerCtx: handlerCtx,
+		webhook:    webhook,
+		done:       make(chan struct{}),
+	}
+
 	if !b.beginUpdates(run) {
 		return
 	}
@@ -51,6 +66,12 @@ func (b *Bot) start(ctx context.Context, webhook bool) {
 				polling.Done()
 			}()
 
+			pollingDone, ok := b.acquirePolling(runCtx)
+			if !ok {
+				return
+			}
+			defer b.releasePolling(pollingDone)
+
 			b.getUpdates(runCtx, run.queue)
 		}()
 	}
@@ -64,10 +85,44 @@ func (b *Bot) start(ctx context.Context, webhook bool) {
 		}()
 	}
 
-	workers.Wait()
-	cancel()
-	polling.Wait()
-	handlers.Wait()
+	waitAll := func() {
+		workers.Wait()
+		cancel()
+		polling.Wait()
+		handlers.Wait()
+	}
+
+	if b.shutdownGrace == 0 {
+		waitAll()
+		return
+	}
+
+	allDone := make(chan struct{})
+	go func() {
+		waitAll()
+		close(allDone)
+	}()
+
+	select {
+	case <-allDone:
+		return
+	case <-runCtx.Done():
+	}
+
+	select {
+	case <-allDone:
+		return
+	default:
+	}
+
+	timer := time.NewTimer(b.shutdownGrace)
+	defer timer.Stop()
+
+	select {
+	case <-allDone:
+	case <-timer.C:
+		cancelHandlers()
+	}
 }
 
 func (b *Bot) beginUpdates(run *updatesRun) bool {
@@ -100,6 +155,38 @@ func (b *Bot) endUpdates() {
 	close(run.done)
 }
 
+func (b *Bot) acquirePolling(ctx context.Context) (chan struct{}, bool) {
+	done := make(chan struct{})
+	for ctx.Err() == nil {
+		b.updatesMx.Lock()
+		previous := b.pollingDone
+		if previous == nil {
+			b.pollingDone = done
+			b.updatesMx.Unlock()
+			return done, true
+		}
+
+		b.updatesMx.Unlock()
+		select {
+		case <-previous:
+		case <-ctx.Done():
+			return nil, false
+		}
+	}
+
+	return nil, false
+}
+
+func (b *Bot) releasePolling(done chan struct{}) {
+	b.updatesMx.Lock()
+	if b.pollingDone == done {
+		b.pollingDone = nil
+	}
+
+	b.updatesMx.Unlock()
+	close(done)
+}
+
 func (b *Bot) waitUpdates(run *updatesRun, handlers *sync.WaitGroup) {
 	for {
 		select {
@@ -113,7 +200,7 @@ func (b *Bot) waitUpdates(run *updatesRun, handlers *sync.WaitGroup) {
 
 			update := item.update
 			if b.notAsyncHandlers {
-				handler(run.ctx, b, update)
+				handler(run.handlerCtx, b, update)
 				continue
 			}
 
@@ -121,7 +208,7 @@ func (b *Bot) waitUpdates(run *updatesRun, handlers *sync.WaitGroup) {
 			go func() {
 				defer handlers.Done()
 
-				handler(run.ctx, b, update)
+				handler(run.handlerCtx, b, update)
 			}()
 		}
 	}

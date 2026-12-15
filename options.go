@@ -164,3 +164,9 @@ func WithInitialOffset(offset int64) Option {
 		b.lastUpdateID = offset
 	}
 }
+
+func WithShutdownGrace(d time.Duration) Option {
+	return func(b *Bot) {
+		b.shutdownGrace = d
+	}
+}

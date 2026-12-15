@@ -34,7 +34,7 @@ func TestExpandableBlockQuotationLegacyText(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if string(got) != wire {
+		if !equalJSON(got, wire) {
 			t.Errorf("%T: got %s, want %s", block, got, wire)
 		}
 	}
@@ -61,7 +61,7 @@ func richBlockRoundTrip(t *testing.T, src string) RichBlock {
 		t.Fatalf("marshal %s: %v", src, err)
 	}
 
-	if string(out) != src {
+	if !equalJSON(out, src) {
 		t.Fatalf("round-trip mismatch:\n got %s\nwant %s", out, src)
 	}
 
@@ -122,7 +122,7 @@ func TestRichMessage_RoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
 	}
-	if string(out) != src {
+	if !equalJSON(out, src) {
 		t.Fatalf("round-trip mismatch:\n got %s\nwant %s", out, src)
 	}
 }

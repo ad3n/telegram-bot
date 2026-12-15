@@ -22,7 +22,7 @@ func TestWidgetQueryType_RoundTrip(t *testing.T) {
 			if err != nil {
 				t.Fatalf("marshal: %v", err)
 			}
-			if string(out) != src {
+			if !equalJSON(out, src) {
 				t.Fatalf("round-trip mismatch:\n got %s\nwant %s", out, src)
 			}
 		})

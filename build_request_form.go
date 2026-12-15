@@ -254,6 +254,8 @@ func buildRequestForm(w *multipart.Writer, params any) (int, error) {
 			err = addFormFieldInputMediaSlice(form, fieldName, vv)
 		case []models.InlineQueryResult:
 			err = addFormFieldInlineQueryResultSlice(form, fieldName, vv)
+		case models.InputSticker:
+			err = addFormFieldInputSticker(form, fieldName, vv)
 		case []models.InputSticker:
 			err = addFormFieldInputStickerSlice(form, fieldName, vv)
 		case models.InputRichMessage:
@@ -538,20 +540,39 @@ func addFormFieldInlineQueryResultSlice(form *requestForm, fieldName string, val
 	return form.addFieldPart(fieldName, lines)
 }
 
+func addInputStickerFilePart(form *requestForm, sticker models.InputSticker) error {
+	filename, ok := strings.CutPrefix(sticker.Sticker, "attach://")
+	if !ok {
+		return nil
+	}
+
+	if !form.hasFilePart(filename) && readerIsNil(sticker.StickerAttachment) {
+		return fmt.Errorf("nil StickerAttachment for attach://%s", filename)
+	}
+
+	return form.addFilePart(filename, filename, sticker.StickerAttachment)
+}
+
+func addFormFieldInputSticker(form *requestForm, fieldName string, value models.InputSticker) error {
+	if err := addInputStickerFilePart(form, value); err != nil {
+		return err
+	}
+	line, errEncode := json.Marshal(value)
+	if errEncode != nil {
+		return errEncode
+	}
+
+	return form.addFieldBytes(fieldName, line)
+}
+
 func addFormFieldInputStickerSlice(form *requestForm, fieldName string, value []models.InputSticker) error {
 	lines := acquireMediaBuffer()
 	defer releaseMediaBuffer(lines)
 
 	lines.WriteByte('[')
 	for i, sticker := range value {
-		if filename, ok := strings.CutPrefix(sticker.Sticker, "attach://"); ok {
-			if !form.hasFilePart(filename) && readerIsNil(sticker.StickerAttachment) {
-				return fmt.Errorf("nil StickerAttachment for attach://%s", filename)
-			}
-
-			if err := form.addFilePart(filename, filename, sticker.StickerAttachment); err != nil {
-				return err
-			}
+		if err := addInputStickerFilePart(form, sticker); err != nil {
+			return err
 		}
 
 		line, errEncode := json.Marshal(sticker)

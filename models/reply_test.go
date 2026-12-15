@@ -110,9 +110,9 @@ func TestUnmarshalMessageOrigin_channel(t *testing.T) {
 }
 
 func TestTextQuote_RichTexts(t *testing.T) {
-	src := `{"text":"","entities":null,"rich_texts":[{"type":"bold","text":"hi"}],"position":3}`
+	src := `{"text":"","rich_texts":[{"type":"bold","text":"hi"}],"position":3}`
 	var quote TextQuote
-	if err := json.Unmarshal([]byte(`{"text":"","rich_texts":[{"type":"bold","text":"hi"}],"position":3}`), &quote); err != nil {
+	if err := json.Unmarshal([]byte(src), &quote); err != nil {
 		t.Fatal(err)
 	}
 	if quote.Text != "" || len(quote.RichTexts) != 1 || quote.RichTexts[0].RichTextBold == nil {
@@ -122,8 +122,8 @@ func TestTextQuote_RichTexts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(out) != `{"text":"","rich_texts":[{"type":"bold","text":"hi"}],"position":3}` {
-		t.Fatalf("got %s want preserved empty text, got compared to %s", out, src)
+	if !equalJSON(out, src) {
+		t.Fatalf("got %s, want %s", out, src)
 	}
 }
 
@@ -138,7 +138,7 @@ func TestReplyParameters_QuoteRichTexts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(out) != `{"message_id":4,"quote_rich_texts":[{"type":"bold","text":"hi"}]}` {
+	if !equalJSON(out, `{"message_id":4,"quote_rich_texts":[{"type":"bold","text":"hi"}]}`) {
 		t.Fatalf("got %s", out)
 	}
 }

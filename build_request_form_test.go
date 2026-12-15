@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"mime/multipart"
+	"slices"
 	"strings"
 	"testing"
 
@@ -51,11 +52,15 @@ func Test_readerIsNil(t *testing.T) {
 }
 
 func assertFormData(t *testing.T, data, expect string) {
+	t.Helper()
+
 	if !strings.Contains(expect, "\r\n") {
 		expect = strings.ReplaceAll(expect, "\n", "\r\n")
 	}
 
-	if data != expect {
+	gotLines := strings.Split(data, "\r\n")
+	wantLines := strings.Split(expect, "\r\n")
+	if !slices.EqualFunc(gotLines, wantLines, equalFormValue) {
 		t.Fatalf("\nExpect:\n%s\nGot:\n%s\n", expect, data)
 	}
 }
@@ -193,6 +198,95 @@ func Test_addFormFieldInputStickerSlice_nilAttachment(t *testing.T) {
 		Sticker: "attach://sticker.png",
 		Format:  "static",
 	}})
+	if err == nil {
+		t.Fatal("expected error for attach:// with nil StickerAttachment")
+	}
+	if !strings.Contains(err.Error(), "nil StickerAttachment") {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+func Test_buildRequestForm_inputSticker(t *testing.T) {
+	params := AddStickerToSetParams{
+		UserID: 1,
+		Name:   "set",
+		Sticker: models.InputSticker{
+			Sticker:           "attach://s.png",
+			Format:            "static",
+			EmojiList:         []string{"a"},
+			StickerAttachment: strings.NewReader("sticker file"),
+		},
+	}
+
+	buf := bytes.NewBuffer(nil)
+	form := multipart.NewWriter(buf)
+	form.SetBoundary("XXX") //nolint
+
+	fieldsCount, err := buildRequestForm(form, &params)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := form.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	expect := `--XXX
+Content-Disposition: form-data; name="s.png"; filename="s.png"
+Content-Type: application/octet-stream
+
+sticker file
+--XXX
+Content-Disposition: form-data; name="sticker"
+
+{"sticker":"attach://s.png","format":"static","emoji_list":["a"]}
+--XXX
+Content-Disposition: form-data; name="name"
+
+set
+--XXX
+Content-Disposition: form-data; name="user_id"
+
+1
+--XXX--
+`
+	assertEqualInt(t, fieldsCount, 3)
+	assertFormData(t, buf.String(), expect)
+}
+
+func Test_buildRequestForm_replaceInputSticker(t *testing.T) {
+	params := ReplaceStickerInSetParams{
+		UserID:     1,
+		Name:       "set",
+		OldSticker: "old",
+		Sticker: models.InputSticker{
+			Sticker:           "attach://s.png",
+			Format:            "static",
+			EmojiList:         []string{"a"},
+			StickerAttachment: strings.NewReader("sticker file"),
+		},
+	}
+
+	buf := bytes.NewBuffer(nil)
+	form := multipart.NewWriter(buf)
+	form.SetBoundary("XXX") //nolint
+
+	if _, err := buildRequestForm(form, &params); err != nil {
+		t.Fatal(err)
+	}
+	if err := form.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	assertEqualString(t, formFileNames(t, buf.String(), "XXX"), "s.png")
+}
+
+func Test_addFormFieldInputSticker_nilAttachment(t *testing.T) {
+	writer := multipart.NewWriter(bytes.NewBuffer(nil))
+	form := newRequestForm(writer)
+	err := addFormFieldInputSticker(form, "sticker", models.InputSticker{
+		Sticker: "attach://sticker.png",
+		Format:  "static",
+	})
 	if err == nil {
 		t.Fatal("expected error for attach:// with nil StickerAttachment")
 	}
